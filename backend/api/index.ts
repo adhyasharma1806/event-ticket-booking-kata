@@ -1,5 +1,4 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Express } from 'express';
+import express, { type Express } from 'express';
 import { loadConfig } from '../src/config';
 import { createPool, createPostgresTransactionRunner, ensureSchema } from '../src/db/postgres';
 import { createApplication, type Store } from '../src/app';
@@ -9,13 +8,14 @@ import { PostgresEventRepository } from '../src/repositories/postgres/event.repo
 import { PostgresUserRepository } from '../src/repositories/postgres/user.repository';
 
 /**
- * Vercel serverless entry point.
+ * Vercel entry point for the REST API.
  *
- * One function serves the whole REST API. Everything is built lazily on the
- * first request of a warm instance: the Postgres pool, the schema, the demo
- * seed for an empty database, and the Express app. Building lazily means a
- * misconfiguration produces a readable error per request instead of a silent
- * import-time crash with no log line.
+ * The Express framework on Vercel needs a synchronous default export that is
+ * the application itself, so this file exports a thin app whose only job is to
+ * hand each request to the real one. The real app (Postgres pool, schema, demo
+ * seed, routes) is built on the first request of a warm instance, which means a
+ * misconfigured deployment answers with a readable JSON error and a log line
+ * instead of a silent import-time crash.
  */
 let appPromise: Promise<Express> | null = null;
 
@@ -54,15 +54,24 @@ function getApp(): Promise<Express> {
   return appPromise;
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  try {
-    const app = await getApp();
-    app(req as never, res as never);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown startup error';
-    console.error('API bootstrap failed:', error);
-    res.statusCode = 500;
-    res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ error: { code: 'BOOTSTRAP_FAILED', message } }));
-  }
-}
+const app = express();
+
+app.use((req, res, next) => {
+  getApp()
+    .then((inner) => {
+      inner(req, res, next);
+    })
+    .catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : 'Unknown startup error';
+      console.error('API bootstrap failed:', error);
+      if (res.headersSent) {
+        next(error);
+        return;
+      }
+      res.statusCode = 500;
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ error: { code: 'BOOTSTRAP_FAILED', message } }));
+    });
+});
+
+export default app;
