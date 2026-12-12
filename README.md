@@ -33,7 +33,7 @@ Users browse upcoming events, search and filter them, book a number of tickets, 
 
 | Rule | Behaviour |
 | --- | --- |
-| Unique event code | Compared case-insensitively, normalised to upper case, and backed by a unique index in SQLite. Duplicates get `409 EVENT_CODE_TAKEN`. |
+| Unique event code | Compared case-insensitively, normalised to upper case, and backed by a unique index in the database. Duplicates get `409 EVENT_CODE_TAKEN`. |
 | Ticket count | Must be a whole number of at least 1 and no more than the seats available. Rejections return `400` or `409` and **never** change the seat count. |
 | No past events | Booking an event whose start time has passed (or is exactly now) returns `409 EVENT_ALREADY_STARTED`. |
 | Booking record | Stores the user, the event, the ticket count, the price per ticket at booking time, the total, the booking timestamp and a status of `confirmed` or `cancelled`. |
@@ -257,24 +257,25 @@ DATABASE_URL='postgres://...' npm --prefix backend run seed
 
 ```bash
 cd backend
-npm test              # 127 tests
+npm test              # 131 tests
 npm run test:coverage # with a coverage table
 ```
 
 The full run, with every test name and the coverage table, is saved in [`docs/test-report.txt`](docs/test-report.txt).
 
 ```
-Test Suites: 11 passed, 11 total
-Tests:       127 passed, 127 total
-Statements   : 95.91% ( 516/538 )
-Branches     : 79.45% ( 116/146 )
-Functions    : 96.69% ( 117/121 )
-Lines        : 96.33% ( 499/518 )
+Test Suites: 12 passed, 12 total
+Tests:       131 passed, 131 total
+Statements   : 91.66% ( 528/576 )
+Branches     : 72.67% ( 117/161 )
+Functions    : 96% ( 120/125 )
+Lines        : 91.89% ( 510/555 )
 ```
 
 What the suites cover:
 
 - **Domain units** (`tests/domain`): money conversion and totals, event code normalisation, ticket count guards, credential rules.
+- **Seed** (`tests/seed`): the sample events land at 7:30 pm India time whatever timezone the machine running the seed is in, and the stored instant is UTC.
 - **Services** (`tests/services`): registration and login against a real database, event CRUD and search, booking, cancellation, the deletion guard. Time comes from an injectable clock, so "the event has started" is a test, not a sleep.
 - **API** (`tests/api`): the HTTP contract through supertest: status codes, error codes, response shapes, token and admin enforcement, seats changing (or not changing) after each request.
 

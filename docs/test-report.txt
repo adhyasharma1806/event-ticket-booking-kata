@@ -1,86 +1,67 @@
+PASS tests/seed/demo.test.ts
+  demo seed times
+    ✓ puts a sample event at 7:30 pm India time (2 ms)
+    ✓ keeps 7:30 pm India time for every offset in the sample set
+    ✓ lands on the day that is the requested number of days from today in India (1 ms)
+    ✓ stores the instant in UTC rather than the wall clock
+
 PASS tests/api/events.api.test.ts
   events API
-    ✓ requires a token for every events endpoint (133 ms)
-    ✓ lets an admin create an event (61 ms)
-    ✓ refuses event creation to a regular user with 403 (11 ms)
-    ✓ rejects a duplicate event code with 409 and a clear message (12 ms)
-    ✓ rejects a malformed payload with 400 (7 ms)
-    ✓ lists upcoming events and hides past ones from a regular user (17 ms)
-    ✓ searches by name, venue, category, date and price (19 ms)
-    ✓ updates and deletes an event as an admin (17 ms)
-    ✓ adds seats as an admin and refuses a regular user (19 ms)
+    ✓ requires a token for every events endpoint (34 ms)
+    ✓ lets an admin create an event (32 ms)
+    ✓ refuses event creation to a regular user with 403 (16 ms)
+    ✓ rejects a duplicate event code with 409 and a clear message (13 ms)
+    ✓ rejects a malformed payload with 400 (8 ms)
+    ✓ lists upcoming events and hides past ones from a regular user (20 ms)
+    ✓ searches by name, venue, category, date and price (20 ms)
+    ✓ updates and deletes an event as an admin (21 ms)
+    ✓ adds seats as an admin and refuses a regular user (18 ms)
 
 PASS tests/api/bookings.api.test.ts
   bookings API
-    ✓ books tickets and reduces the seats available (39 ms)
-    ✓ rejects more tickets than are available and leaves the seats untouched (16 ms)
-    ✓ rejects the ticket count 0 with 400 (18 ms)
-    ✓ rejects the ticket count -1 with 400 (22 ms)
+    ✓ books tickets and reduces the seats available (44 ms)
+    ✓ rejects more tickets than are available and leaves the seats untouched (79 ms)
+    ✓ rejects the ticket count 0 with 400 (115 ms)
+    ✓ rejects the ticket count -1 with 400 (50 ms)
     ✓ rejects the ticket count 1.5 with 400 (15 ms)
     ✓ refuses to book an event that has already started (14 ms)
     ✓ requires a token to book (9 ms)
     ✓ lists only my bookings (26 ms)
-    ✓ cancels my booking and returns the seats (20 ms)
-    ✓ refuses a cancel from another user with 403 (23 ms)
+    ✓ cancels my booking and returns the seats (18 ms)
+    ✓ refuses a cancel from another user with 403 (26 ms)
     ✓ refuses a second cancel with 409 (23 ms)
-
-PASS tests/services/auth.service.test.ts
-  AuthService
-    register
-      ✓ stores the user with a hashed password and returns a token (22 ms)
-      ✓ normalises the email so the same address cannot register twice (2 ms)
-      ✓ rejects a duplicate email, whatever its casing (17 ms)
-      ✓ rejects a malformed email address (7 ms)
-      ✓ rejects a password shorter than eight characters (3 ms)
-      ✓ rejects a blank name (1 ms)
-    login
-      ✓ returns a token and the public user for correct credentials (7 ms)
-      ✓ rejects a wrong password (4 ms)
-      ✓ gives the same error for an unknown email, so accounts cannot be enumerated (77 ms)
-    admin accounts
-      ✓ can be created through the admin provisioning path (6 ms)
-      ✓ refuses to provision the same admin twice (2 ms)
-
-PASS tests/api/auth.api.test.ts
-  auth API
-    ✓ registers a user and returns a token with the public profile (25 ms)
-    ✓ rejects a duplicate email with 409 (10 ms)
-    ✓ rejects a request that is missing a password with a clear 400 (3 ms)
-    ✓ logs in and returns a token (7 ms)
-    ✓ rejects a wrong password with 401 (7 ms)
-    ✓ returns the current user for a valid token and 401 for a bad one (10 ms)
 
 PASS tests/services/event.service.test.ts
   EventService
     createEvent
       ✓ creates an event with a normalised code and a UTC start time (2 ms)
-      ✓ refuses a duplicate event code, ignoring case (23 ms)
-      ✓ refuses a non-admin caller (5 ms)
+      ✓ refuses a duplicate event code, ignoring case (30 ms)
+      ✓ refuses a non-admin caller (4 ms)
       ✓ rejects a blank name (1 ms)
       ✓ rejects a blank venue (1 ms)
-      ✓ rejects a blank category (1 ms)
+      ✓ rejects a blank category (6 ms)
       ✓ rejects a negative price (1 ms)
       ✓ rejects a fractional price (1 ms)
-      ✓ rejects fractional seats
-      ✓ rejects negative seats
-      ✓ rejects an unparseable start time
+      ✓ rejects fractional seats (1 ms)
+      ✓ rejects negative seats (1 ms)
+      ✓ rejects an unparseable start time (1 ms)
       ✓ rejects a malformed event code (2 ms)
     updateEvent
       ✓ updates the fields that were sent and leaves the rest alone (1 ms)
-      ✓ allows keeping its own code (1 ms)
-      ✓ refuses a code that belongs to another event (1 ms)
+      ✓ allows keeping its own code (3 ms)
+      ✓ refuses a code that belongs to another event (2 ms)
       ✓ refuses to change seats, which is what add-seats is for (1 ms)
-      ✓ reports a missing event as not found (1 ms)
+      ✓ reports a missing event as not found (3 ms)
       ✓ refuses a non-admin caller (1 ms)
     deleteEvent
       ✓ deletes an event nobody has booked (1 ms)
       ✓ reports a missing event as not found (1 ms)
     addSeats
       ✓ adds seats and returns the updated event (1 ms)
-      ✓ rejects the seat count 0 (1 ms)
-      ✓ rejects the seat count -3 (1 ms)
+      ✓ rejects the seat count 0 (4 ms)
+      ✓ rejects the seat count -3 (2 ms)
       ✓ rejects the seat count 2.5 (1 ms)
-      ✓ refuses a non-admin caller (2 ms)
+      ✓ refuses a non-admin caller (3 ms)
     listing and searching
       ✓ lists only upcoming events, soonest first (1 ms)
       ✓ lets an admin include past events (1 ms)
@@ -91,91 +72,117 @@ PASS tests/services/event.service.test.ts
       ✓ searches by price range in rupees (1 ms)
       ✓ combines filters (1 ms)
       ✓ rejects a reversed date range and a reversed price range (1 ms)
-      ✓ returns a single event by id and reports a missing one (2 ms)
+      ✓ returns a single event by id and reports a missing one (1 ms)
+
+PASS tests/services/auth.service.test.ts
+  AuthService
+    register
+      ✓ stores the user with a hashed password and returns a token (17 ms)
+      ✓ normalises the email so the same address cannot register twice (5 ms)
+      ✓ rejects a duplicate email, whatever its casing (7 ms)
+      ✓ rejects a malformed email address (9 ms)
+      ✓ rejects a password shorter than eight characters (2 ms)
+      ✓ rejects a blank name (2 ms)
+    login
+      ✓ returns a token and the public user for correct credentials (6 ms)
+      ✓ rejects a wrong password (4 ms)
+      ✓ gives the same error for an unknown email, so accounts cannot be enumerated (77 ms)
+    admin accounts
+      ✓ can be created through the admin provisioning path (3 ms)
+      ✓ refuses to provision the same admin twice (2 ms)
+
+PASS tests/api/auth.api.test.ts
+  auth API
+    ✓ registers a user and returns a token with the public profile (23 ms)
+    ✓ rejects a duplicate email with 409 (6 ms)
+    ✓ rejects a request that is missing a password with a clear 400 (3 ms)
+    ✓ logs in and returns a token (11 ms)
+    ✓ rejects a wrong password with 401 (6 ms)
+    ✓ returns the current user for a valid token and 401 for a bad one (11 ms)
 
 PASS tests/services/booking.service.test.ts
   BookingService
     book
-      ✓ books tickets, decrements seats and freezes the price at booking time (3 ms)
+      ✓ books tickets, decrements seats and freezes the price at booking time (2 ms)
       ✓ keeps the price it charged when the event price later changes (1 ms)
-      ✓ rejects a request for more tickets than are left and leaves the seats untouched (15 ms)
-      ✓ rejects the ticket count 0 without changing seats (2 ms)
-      ✓ rejects the ticket count -2 without changing seats (2 ms)
-      ✓ rejects the ticket count 1.5 without changing seats (2 ms)
-      ✓ refuses to book an event that has already started (5 ms)
+      ✓ rejects a request for more tickets than are left and leaves the seats untouched (16 ms)
+      ✓ rejects the ticket count 0 without changing seats (1 ms)
+      ✓ rejects the ticket count -2 without changing seats (1 ms)
+      ✓ rejects the ticket count 1.5 without changing seats (3 ms)
+      ✓ refuses to book an event that has already started (1 ms)
       ✓ refuses to book an event that starts exactly now (1 ms)
-      ✓ reports a missing event (2 ms)
-      ✓ lets the last seats go, then reports the event as sold out (2 ms)
+      ✓ reports a missing event (1 ms)
+      ✓ lets the last seats go, then reports the event as sold out (1 ms)
     cancel
       ✓ cancels a booking and returns its seats (1 ms)
       ✓ refuses a second cancellation and does not return the seats twice (1 ms)
       ✓ refuses cancellation by anyone other than the booking owner (1 ms)
       ✓ refuses cancellation once the event has started (1 ms)
-      ✓ reports a missing booking (1 ms)
+      ✓ reports a missing booking
     listMyBookings
       ✓ returns only the caller's bookings, newest first, with their events (2 ms)
       ✓ returns an empty list for a user with no bookings (2 ms)
     event deletion guard
       ✓ cannot delete an event that has a confirmed booking (4 ms)
-      ✓ can delete an event once its only booking is cancelled (2 ms)
-
-PASS tests/services/token.service.test.ts
-  TokenService
-    ✓ signs a token that carries the subject and role (1 ms)
-    ✓ rejects a token signed with another secret (5 ms)
-    ✓ rejects a malformed token (1 ms)
-    ✓ rejects an expired token (2 ms)
-
-PASS tests/domain/event-code.test.ts
-  event code rules
-    ✓ trims surrounding whitespace and upper-cases the code (1 ms)
-    ✓ accepts codes made of letters, digits and hyphens
-    ✓ rejects an empty code (3 ms)
-    ✓ rejects codes with spaces or special characters (1 ms)
-    ✓ rejects codes shorter than three characters
-    ✓ rejects codes longer than 24 characters (1 ms)
+      ✓ can delete an event once its only booking is cancelled (1 ms)
 
 PASS tests/domain/credentials.test.ts
   credential rules
     ✓ accepts asha@example.com (1 ms)
     ✓ accepts a.b+tag@sub.example.co.in
     ✓ rejects "" (6 ms)
-    ✓ rejects "no-at-sign" (1 ms)
-    ✓ rejects "a@b"
-    ✓ rejects "a b@example.com" (4 ms)
+    ✓ rejects "no-at-sign"
+    ✓ rejects "a@b" (1 ms)
+    ✓ rejects "a b@example.com"
     ✓ rejects "@example.com" (1 ms)
     ✓ rejects a password under eight characters
-    ✓ accepts an eight character password (1 ms)
-    ✓ rejects an all-whitespace name and accepts a real one
+    ✓ accepts an eight character password
+    ✓ rejects an all-whitespace name and accepts a real one (1 ms)
+
+PASS tests/services/token.service.test.ts
+  TokenService
+    ✓ signs a token that carries the subject and role (4 ms)
+    ✓ rejects a token signed with another secret (7 ms)
+    ✓ rejects a malformed token (1 ms)
+    ✓ rejects an expired token (1 ms)
 
 PASS tests/domain/ticket-count.test.ts
   ticket count rules
-    ✓ accepts a whole number of at least one that fits the seats left (1 ms)
-    ✓ rejects the non-positive count 0 (3 ms)
-    ✓ rejects the non-positive count -1 (1 ms)
+    ✓ accepts a whole number of at least one that fits the seats left
+    ✓ rejects the non-positive count 0 (4 ms)
+    ✓ rejects the non-positive count -1 (2 ms)
     ✓ rejects the non-positive count -5
     ✓ rejects the fractional or non-finite count 1.5 (1 ms)
-    ✓ rejects the fractional or non-finite count 2.0001
-    ✓ rejects the fractional or non-finite count NaN (1 ms)
-    ✓ rejects the fractional or non-finite count Infinity
+    ✓ rejects the fractional or non-finite count 2.0001 (1 ms)
+    ✓ rejects the fractional or non-finite count NaN
+    ✓ rejects the fractional or non-finite count Infinity (5 ms)
     ✓ rejects a count larger than the seats available with a conflict (1 ms)
-    ✓ explains which numbers were involved when the request is too large
-    ✓ rejects any count once the event is sold out (1 ms)
+    ✓ explains which numbers were involved when the request is too large (1 ms)
+    ✓ rejects any count once the event is sold out
 
 PASS tests/domain/money.test.ts
   money helpers
-    ✓ converts whole rupee amounts to paise (3 ms)
+    ✓ converts whole rupee amounts to paise (1 ms)
     ✓ rounds sub-paise floating point noise instead of truncating it
-    ✓ converts paise back to rupees for API responses
-    ✓ multiplies the price captured at booking time by the ticket count (1 ms)
+    ✓ converts paise back to rupees for API responses (1 ms)
+    ✓ multiplies the price captured at booking time by the ticket count
     ✓ keeps fractional rupee totals exact for awkward prices
+
+PASS tests/domain/event-code.test.ts
+  event code rules
+    ✓ trims surrounding whitespace and upper-cases the code
+    ✓ accepts codes made of letters, digits and hyphens (1 ms)
+    ✓ rejects an empty code (2 ms)
+    ✓ rejects codes with spaces or special characters (1 ms)
+    ✓ rejects codes shorter than three characters (1 ms)
+    ✓ rejects codes longer than 24 characters
 
 -------------------------|---------|----------|---------|---------|-------------------
 File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------------|---------|----------|---------|---------|-------------------
-All files                |   95.91 |    79.45 |   96.69 |   96.33 |                   
- src                     |    97.5 |    33.33 |   33.33 |    97.5 |                   
-  app.ts                 |    97.5 |    33.33 |   33.33 |    97.5 | 56                
+All files                |   91.66 |    72.67 |      96 |   91.89 |                   
+ src                     |   96.96 |    33.33 |   33.33 |   96.96 |                   
+  app.ts                 |   96.96 |    33.33 |   33.33 |   96.96 | 62                
  src/api                 |     100 |      100 |     100 |     100 |                   
   presenters.ts          |     100 |      100 |     100 |     100 |                   
   schemas.ts             |     100 |      100 |     100 |     100 |                   
@@ -186,8 +193,8 @@ All files                |   95.91 |    79.45 |   96.69 |   96.33 |
   auth.routes.ts         |     100 |      100 |     100 |     100 |                   
   booking.routes.ts      |     100 |      100 |     100 |     100 |                   
   event.routes.ts        |     100 |      100 |     100 |     100 |                   
- src/db                  |    87.5 |        0 |     100 |    87.5 |                   
-  connection.ts          |    87.5 |        0 |     100 |    87.5 | 17,23             
+ src/db                  |   81.81 |        0 |     100 |   81.81 |                   
+  connection.ts          |   81.81 |        0 |     100 |   81.81 | 17,23,50-51       
  src/domain              |   97.01 |       80 |      95 |   96.96 |                   
   clock.ts               |   83.33 |      100 |   66.66 |      80 | 13                
   credentials.ts         |   94.44 |       75 |     100 |   94.44 | 32                
@@ -199,22 +206,26 @@ All files                |   95.91 |    79.45 |   96.69 |   96.33 |
   booking.repository.ts  |     100 |      100 |     100 |     100 |                   
   event.repository.ts    |   96.92 |    82.35 |     100 |   96.82 | 84,170            
   user.repository.ts     |     100 |       75 |     100 |     100 | 40                
+ src/seed                |   27.27 |     6.66 |   66.66 |      25 |                   
+  demo.ts                |   27.27 |     6.66 |   66.66 |      25 | 39-78             
  src/services            |   95.21 |    81.33 |     100 |   96.59 |                   
   auth.service.ts        |     100 |      100 |     100 |     100 |                   
   booking.service.ts     |   95.34 |       75 |     100 |   95.34 | 36,78             
   event.service.ts       |   94.84 |    86.53 |     100 |   97.64 | 123,169           
   password.ts            |     100 |        0 |     100 |     100 | 15                
   token.service.ts       |   85.71 |       50 |     100 |   85.71 | 38,47             
+ src/store               |     100 |      100 |     100 |     100 |                   
+  sqlite-store.ts        |     100 |      100 |     100 |     100 |                   
 -------------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 95.91% ( 516/538 )
-Branches     : 79.45% ( 116/146 )
-Functions    : 96.69% ( 117/121 )
-Lines        : 96.33% ( 499/518 )
+Statements   : 91.66% ( 528/576 )
+Branches     : 72.67% ( 117/161 )
+Functions    : 96% ( 120/125 )
+Lines        : 91.89% ( 510/555 )
 ================================================================================
-Test Suites: 11 passed, 11 total
-Tests:       127 passed, 127 total
+Test Suites: 12 passed, 12 total
+Tests:       131 passed, 131 total
 Snapshots:   0 total
-Time:        4.229 s, estimated 7 s
+Time:        6.697 s
 Ran all test suites.
