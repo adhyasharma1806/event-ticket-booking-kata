@@ -36,7 +36,10 @@ CREATE INDEX IF NOT EXISTS idx_events_starts_at ON events (starts_at);
 CREATE TABLE IF NOT EXISTS bookings (
   id                      TEXT PRIMARY KEY,
   user_id                 TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  event_id                TEXT NOT NULL REFERENCES events (id) ON DELETE RESTRICT,
+  -- Bookings follow their event when it is deleted. The service refuses to
+  -- delete an event that still has confirmed bookings, so a cascade can only
+  -- ever remove cancelled history.
+  event_id                TEXT NOT NULL REFERENCES events (id) ON DELETE CASCADE,
   tickets                 INTEGER NOT NULL CHECK (tickets >= 1),
   price_paise_at_booking  INTEGER NOT NULL CHECK (price_paise_at_booking >= 0),
   total_paise             INTEGER NOT NULL CHECK (total_paise >= 0),

@@ -2,6 +2,13 @@ export type Role = 'user' | 'admin';
 
 export type BookingStatus = 'confirmed' | 'cancelled';
 
+/** The authenticated caller, derived from the bearer token. */
+export interface Actor {
+  id: string;
+  role: Role;
+  email: string;
+}
+
 export interface User {
   id: string;
   name: string;
