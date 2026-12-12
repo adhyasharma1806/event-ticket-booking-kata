@@ -263,7 +263,7 @@ event-ticket-booking-kata/
 
 ## My AI Usage
 
-**Which tools.** I built this with an AI coding agent (Instinct) driving the work end to end in my editor and terminal, plus the usual search and documentation lookups.
+**Which tools.** I built this with an AI coding assistant driving the work end to end in my editor and terminal, plus the usual search and documentation lookups.
 
 **How I used it.**
 

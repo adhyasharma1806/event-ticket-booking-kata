@@ -6,4 +6,4 @@ This folder holds the development conversation that produced this project.
 - The log was recorded while the work happened and is kept as it was produced. Nothing here is summarised or rewritten after the fact.
 - Redactions: local absolute paths, the throwaway development JWT secret and the seeded admin password are replaced with placeholders. No personal information appears in this folder.
 
-Tool used: an AI coding agent (Instinct), driven from the editor and terminal.
+Tool used: an AI coding assistant, driven from the editor and terminal.
