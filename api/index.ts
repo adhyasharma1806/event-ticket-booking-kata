@@ -1,11 +1,11 @@
 import express, { type Express } from 'express';
-import { loadConfig } from '../src/config';
-import { createPool, createPostgresTransactionRunner, ensureSchema } from '../src/db/postgres';
-import { createApplication, type Store } from '../src/app';
-import { seedDemoData } from '../src/seed/demo';
-import { PostgresBookingRepository } from '../src/repositories/postgres/booking.repository';
-import { PostgresEventRepository } from '../src/repositories/postgres/event.repository';
-import { PostgresUserRepository } from '../src/repositories/postgres/user.repository';
+import { loadConfig } from '../backend/src/config';
+import { createPool, createPostgresTransactionRunner, ensureSchema } from '../backend/src/db/postgres';
+import { createApplication, type Store } from '../backend/src/app';
+import { seedDemoData } from '../backend/src/seed/demo';
+import { PostgresBookingRepository } from '../backend/src/repositories/postgres/booking.repository';
+import { PostgresEventRepository } from '../backend/src/repositories/postgres/event.repository';
+import { PostgresUserRepository } from '../backend/src/repositories/postgres/user.repository';
 
 /**
  * Vercel entry point for the REST API.
