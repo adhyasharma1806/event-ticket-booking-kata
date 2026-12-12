@@ -4,10 +4,10 @@ import { api, ApiError, type SearchParams } from '../api/client';
 import { BookModal } from '../components/BookModal';
 import { EventCard } from '../components/EventCard';
 import { EmptyState, Spinner } from '../components/Spinner';
+import { SearchIcon } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import type { EventItem } from '../types';
-import { SearchIcon } from '../components/icons';
 
 interface FilterState {
   name: string;
@@ -80,31 +80,43 @@ export function EventsPage() {
   const activeFilterCount = Object.values(filters).filter((value) => value !== '').length;
 
   return (
-    <div className="space-y-6">
-      <section className="card relative overflow-hidden p-6 sm:p-8">
-        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-accent-500/20 blur-3xl" />
+    <div className="enter space-y-10">
+      <section className="relative overflow-hidden border-b border-ink/25 pb-8">
+        <div
+          className="pointer-events-none absolute -right-24 top-0 hidden h-full w-[38%] bg-flame sm:block"
+          style={{ clipPath: 'polygon(28% 0, 100% 0, 100% 100%, 0 100%)' }}
+          aria-hidden="true"
+        />
         <div className="relative">
-          <p className="badge border-accent-400/40 text-accent-400">Now booking</p>
-          <h1 className="mt-3 font-display text-3xl font-semibold leading-tight text-white sm:text-4xl">
+          <p className="font-display text-[10px] uppercase tracking-micro text-ink/50">Now booking · 2027 season</p>
+          <h1 className="mt-3 max-w-3xl font-display text-[clamp(2.75rem,7vw,5.5rem)] uppercase leading-[0.85] tracking-tightest text-ink">
             What is on next?
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-slate-400">
-            Search by name, venue, category, date or price. Seats update live as people book.
+          <p className="mt-4 max-w-md font-serif text-lg leading-snug text-ink/70">
+            Concerts, conferences, sport and theatre. Search by name, venue, category, date or price, and watch the
+            seat counts move as people book.
           </p>
+        </div>
+      </section>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">
-                <SearchIcon />
-              </span>
+      <section className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex-1">
+            <label className="label" htmlFor="search">
+              Search events
+            </label>
+            <div className="flex items-center gap-3 border-b border-ink/40 focus-within:border-ink">
+              <SearchIcon className="h-4 w-4 text-ink/40" />
               <input
-                className="field pl-10"
-                placeholder="Search events by name"
+                id="search"
+                className="w-full border-0 bg-transparent py-2 font-serif text-lg text-ink placeholder:text-ink/35 focus:outline-none"
+                placeholder="Name, or part of one"
                 value={filters.name}
                 onChange={(event) => setFilters((current) => ({ ...current, name: event.target.value }))}
-                aria-label="Search events by name"
               />
             </div>
+          </div>
+          <div className="flex gap-2">
             <button type="button" className="btn-ghost" onClick={() => setShowFilters((open) => !open)}>
               Filters{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
             </button>
@@ -114,112 +126,113 @@ export function EventsPage() {
               </button>
             ) : null}
           </div>
+        </div>
 
-          {showFilters ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {showFilters ? (
+          <div className="grid gap-x-6 gap-y-4 border border-ink/25 bg-cream p-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="label" htmlFor="venue">
+                Venue
+              </label>
+              <input
+                id="venue"
+                className="field"
+                placeholder="Any venue"
+                value={filters.venue}
+                onChange={(event) => setFilters((current) => ({ ...current, venue: event.target.value }))}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="category">
+                Category
+              </label>
+              <select
+                id="category"
+                className="field"
+                value={filters.category}
+                onChange={(event) => setFilters((current) => ({ ...current, category: event.target.value }))}
+              >
+                <option value="">All categories</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="label" htmlFor="venue">
-                  Venue
+                <label className="label" htmlFor="from">
+                  From
                 </label>
                 <input
-                  id="venue"
+                  id="from"
                   className="field"
-                  placeholder="Any venue"
-                  value={filters.venue}
-                  onChange={(event) => setFilters((current) => ({ ...current, venue: event.target.value }))}
+                  type="date"
+                  value={filters.from}
+                  onChange={(event) => setFilters((current) => ({ ...current, from: event.target.value }))}
                 />
               </div>
               <div>
-                <label className="label" htmlFor="category">
-                  Category
+                <label className="label" htmlFor="to">
+                  To
                 </label>
-                <select
-                  id="category"
+                <input
+                  id="to"
                   className="field"
-                  value={filters.category}
-                  onChange={(event) => setFilters((current) => ({ ...current, category: event.target.value }))}
-                >
-                  <option value="">All categories</option>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label" htmlFor="from">
-                    From
-                  </label>
-                  <input
-                    id="from"
-                    className="field"
-                    type="date"
-                    value={filters.from}
-                    onChange={(event) => setFilters((current) => ({ ...current, from: event.target.value }))}
-                  />
-                </div>
-                <div>
-                  <label className="label" htmlFor="to">
-                    To
-                  </label>
-                  <input
-                    id="to"
-                    className="field"
-                    type="date"
-                    value={filters.to}
-                    onChange={(event) => setFilters((current) => ({ ...current, to: event.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label" htmlFor="minPrice">
-                    Min price
-                  </label>
-                  <input
-                    id="minPrice"
-                    className="field"
-                    type="number"
-                    min={0}
-                    placeholder="0"
-                    value={filters.minPrice}
-                    onChange={(event) => setFilters((current) => ({ ...current, minPrice: event.target.value }))}
-                  />
-                </div>
-                <div>
-                  <label className="label" htmlFor="maxPrice">
-                    Max price
-                  </label>
-                  <input
-                    id="maxPrice"
-                    className="field"
-                    type="number"
-                    min={0}
-                    placeholder="Any"
-                    value={filters.maxPrice}
-                    onChange={(event) => setFilters((current) => ({ ...current, maxPrice: event.target.value }))}
-                  />
-                </div>
+                  type="date"
+                  value={filters.to}
+                  onChange={(event) => setFilters((current) => ({ ...current, to: event.target.value }))}
+                />
               </div>
             </div>
-          ) : null}
-        </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="label" htmlFor="minPrice">
+                  Min price
+                </label>
+                <input
+                  id="minPrice"
+                  className="field"
+                  type="number"
+                  min={0}
+                  placeholder="0"
+                  value={filters.minPrice}
+                  onChange={(event) => setFilters((current) => ({ ...current, minPrice: event.target.value }))}
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="maxPrice">
+                  Max price
+                </label>
+                <input
+                  id="maxPrice"
+                  className="field"
+                  type="number"
+                  min={0}
+                  placeholder="Any"
+                  value={filters.maxPrice}
+                  onChange={(event) => setFilters((current) => ({ ...current, maxPrice: event.target.value }))}
+                />
+              </div>
+            </div>
+          </div>
+        ) : null}
       </section>
 
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-400">
-          {loading ? 'Loading events' : `${events.length} event${events.length === 1 ? '' : 's'} found`}
+      <div className="flex items-baseline justify-between border-b border-ink/20 pb-3">
+        <p className="font-display text-[11px] uppercase tracking-micro text-ink/60">
+          {loading ? 'Loading' : `${events.length} event${events.length === 1 ? '' : 's'}`}
         </p>
+        <p className="font-serif text-sm italic text-ink/45">Soonest first</p>
       </div>
 
       {loading ? (
         <Spinner label="Loading events" />
       ) : events.length === 0 ? (
         <EmptyState
-          title="No events match those filters"
-          hint="Try clearing the search or widening the price and date range."
+          title="Nothing matches that"
+          hint="Try clearing the search, or widening the price and date range."
           action={
             activeFilterCount > 0 ? (
               <button type="button" className="btn-ghost" onClick={() => setFilters(EMPTY_FILTERS)}>

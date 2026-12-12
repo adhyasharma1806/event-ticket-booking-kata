@@ -74,6 +74,8 @@ Phone layout (390 x 844):
 - Tailwind for a design system that stays consistent and responsive without a pile of bespoke CSS.
 - No component library, so the UI is written rather than assembled.
 
+**Design.** The interface follows the visual language studied in [`docs/design/notes.md`](docs/design/notes.md): condensed uppercase display type, a warm cream paper surface with near-black text, one loud accent, square corners with hairline rules, and an editorial serif for the details. Three typefaces carry it (Anton for display, Newsreader for the serif voice, Archivo for UI text) over a five-colour palette.
+
 **Testing: Jest + ts-jest + supertest.**
 
 - Domain rules are tested as units, services are tested against a real in-memory SQLite database with the real schema, and the HTTP contract is tested with supertest against the actual Express app.

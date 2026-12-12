@@ -34,76 +34,84 @@ export function LoginPage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 py-6 lg:grid-cols-2 lg:items-center lg:py-16">
-      <section className="hidden lg:block">
-        <p className="badge border-accent-400/40 text-accent-400">Event ticket booking</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold leading-tight text-white">
-          Find your next night out.
-        </h1>
-        <p className="mt-4 max-w-md text-slate-400">
-          Browse concerts, conferences, sports and theatre, book seats in a couple of taps, and manage every
-          booking in one place.
-        </p>
-        <ul className="mt-8 space-y-3 text-sm text-slate-300">
-          <li>• Live seat counts, so you always know what is left.</li>
-          <li>• Prices locked at the moment you book.</li>
-          <li>• Cancel before the doors open and your seats come back.</li>
-        </ul>
+    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <section className="relative hidden flex-col justify-between bg-ink p-10 text-paper lg:flex">
+        <div className="flex items-baseline justify-between">
+          <span className="font-display text-2xl uppercase leading-none tracking-tightest">Ticketly</span>
+          <span className="font-display text-[10px] uppercase tracking-micro text-paper/50">Event ticket booking</span>
+        </div>
+        <div>
+          <h1 className="font-display text-[clamp(3rem,6vw,5.5rem)] uppercase leading-[0.84] tracking-tightest">
+            Find your next night out.
+          </h1>
+          <p className="mt-6 max-w-sm font-serif text-lg leading-snug text-paper/70">
+            Concerts, conferences, sport and theatre, with live seat counts and prices locked at the moment you book.
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-6 border-t border-paper/20 pt-6 font-display text-[10px] uppercase tracking-micro text-paper/60">
+          <span>Seats update live</span>
+          <span>Cancel before doors</span>
+          <span>Prices frozen</span>
+        </div>
       </section>
 
-      <section className="card p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-semibold text-white">Welcome back</h2>
-        <p className="mt-1 text-sm text-slate-400">Sign in to book tickets and see your bookings.</p>
+      <section className="flex items-center justify-center bg-paper px-6 py-12 sm:px-12">
+        <div className="w-full max-w-sm">
+          <p className="font-display text-[10px] uppercase tracking-micro text-ink/50">Welcome back</p>
+          <h2 className="mt-2 font-display text-4xl uppercase leading-[0.9] tracking-tightest text-ink">
+            Sign in
+          </h2>
 
-        <form className="mt-6 space-y-4" onSubmit={submit}>
-          <div>
-            <label className="label" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              className="field"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="password">
-              Password
-            </label>
-            <input
-              id="password"
-              className="field"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Your password"
-            />
-          </div>
+          <form className="mt-8 space-y-6" onSubmit={submit}>
+            <div>
+              <label className="label" htmlFor="email">
+                Email
+              </label>
+              <input
+                id="email"
+                className="field"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="password">
+                Password
+              </label>
+              <input
+                id="password"
+                className="field"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Your password"
+              />
+            </div>
 
-          {error ? (
-            <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
-              {error}
-            </p>
-          ) : null}
+            {error ? (
+              <p role="alert" className="border border-oxblood bg-oxblood/5 px-3 py-2 font-serif text-sm text-oxblood">
+                {error}
+              </p>
+            ) : null}
 
-          <button type="submit" className="btn-primary w-full" disabled={busy}>
-            {busy ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
+            <button type="submit" className="btn-primary w-full" disabled={busy}>
+              {busy ? 'Signing in' : 'Sign in'}
+            </button>
+          </form>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
-          New here?{' '}
-          <Link to="/register" className="font-semibold text-accent-400 hover:text-accent-500">
-            Create an account
-          </Link>
-        </p>
+          <p className="mt-8 font-serif text-sm text-ink/60">
+            New here?{' '}
+            <Link to="/register" className="font-semibold text-ink underline decoration-flame decoration-2">
+              Create an account
+            </Link>
+          </p>
+        </div>
       </section>
     </div>
   );

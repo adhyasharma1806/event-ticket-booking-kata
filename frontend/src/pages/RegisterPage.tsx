@@ -32,81 +32,96 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 py-6 lg:grid-cols-2 lg:items-center lg:py-16">
-      <section className="hidden lg:block">
-        <p className="badge border-mint/40 text-mint">Free account</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold leading-tight text-white">Book in seconds.</h1>
-        <p className="mt-4 max-w-md text-slate-400">
-          One account holds every booking, with the seats you picked and the price you paid.
-        </p>
+    <div className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
+      <section className="flex items-center justify-center bg-paper px-6 py-12 sm:px-12">
+        <div className="w-full max-w-sm">
+          <p className="font-display text-[10px] uppercase tracking-micro text-ink/50">Free account</p>
+          <h2 className="mt-2 font-display text-4xl uppercase leading-[0.9] tracking-tightest text-ink">
+            Create account
+          </h2>
+
+          <form className="mt-8 space-y-6" onSubmit={submit}>
+            <div>
+              <label className="label" htmlFor="name">
+                Name
+              </label>
+              <input
+                id="name"
+                className="field"
+                required
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Your name"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="email">
+                Email
+              </label>
+              <input
+                id="email"
+                className="field"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="password">
+                Password
+              </label>
+              <input
+                id="password"
+                className="field"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="At least 8 characters"
+              />
+            </div>
+
+            {error ? (
+              <p role="alert" className="border border-oxblood bg-oxblood/5 px-3 py-2 font-serif text-sm text-oxblood">
+                {error}
+              </p>
+            ) : null}
+
+            <button type="submit" className="btn-primary w-full" disabled={busy}>
+              {busy ? 'Creating account' : 'Create account'}
+            </button>
+          </form>
+
+          <p className="mt-8 font-serif text-sm text-ink/60">
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-ink underline decoration-flame decoration-2">
+              Sign in
+            </Link>
+          </p>
+        </div>
       </section>
 
-      <section className="card p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-semibold text-white">Create your account</h2>
-
-        <form className="mt-6 space-y-4" onSubmit={submit}>
-          <div>
-            <label className="label" htmlFor="name">
-              Name
-            </label>
-            <input
-              id="name"
-              className="field"
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Your name"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              className="field"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="password">
-              Password
-            </label>
-            <input
-              id="password"
-              className="field"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 8 characters"
-            />
-          </div>
-
-          {error ? (
-            <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
-              {error}
-            </p>
-          ) : null}
-
-          <button type="submit" className="btn-primary w-full" disabled={busy}>
-            {busy ? 'Creating account...' : 'Create account'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-400">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-accent-400 hover:text-accent-500">
-            Sign in
-          </Link>
-        </p>
+      <section className="relative hidden flex-col justify-between bg-oxblood p-10 text-paper lg:flex">
+        <div className="flex items-baseline justify-between">
+          <span className="font-display text-2xl uppercase leading-none tracking-tightest">Ticketly</span>
+          <span className="font-display text-[10px] uppercase tracking-micro text-paper/50">Join in a minute</span>
+        </div>
+        <div>
+          <h1 className="font-display text-[clamp(3rem,6vw,5.5rem)] uppercase leading-[0.84] tracking-tightest">
+            Book in seconds.
+          </h1>
+          <p className="mt-6 max-w-sm font-serif text-lg leading-snug text-paper/70">
+            One account holds every booking: the seats you picked, the price you paid, and the ones you cancelled.
+          </p>
+        </div>
+        <div className="border-t border-paper/20 pt-6 font-display text-[10px] uppercase tracking-micro text-paper/60">
+          No card stored · Cancel before doors
+        </div>
       </section>
     </div>
   );

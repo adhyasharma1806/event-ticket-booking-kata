@@ -137,21 +137,27 @@ export function AdminPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="font-display text-3xl font-semibold text-white">Admin console</h1>
-        <p className="mt-1 text-sm text-slate-400">Create events, edit details, add seats and remove events.</p>
+    <div className="enter space-y-10">
+      <header className="border-b border-ink/25 pb-6">
+        <p className="font-display text-[10px] uppercase tracking-micro text-ink/50">Admin only</p>
+        <h1 className="mt-2 font-display text-[clamp(2.25rem,5vw,4rem)] uppercase leading-[0.85] tracking-tightest text-ink">
+          Manage events
+        </h1>
+        <p className="mt-3 max-w-lg font-serif text-lg text-ink/65">
+          Create an event, edit its details, add seats, or remove it. Seats move through the add-seats control so the
+          change is always explicit.
+        </p>
       </header>
 
-      <section className="card p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-white">
+      <section className="border border-ink/25 bg-cream">
+        <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+          <h2 className="font-display text-xl uppercase leading-none tracking-tightest text-ink">
             {editingId ? 'Edit event' : 'New event'}
           </h2>
           {editingId ? (
             <button
               type="button"
-              className="btn-ghost px-3 py-2 text-xs"
+              className="btn-ghost px-3 py-2"
               onClick={() => {
                 setEditingId(null);
                 setForm(EMPTY_FORM);
@@ -162,14 +168,14 @@ export function AdminPage() {
           ) : null}
         </div>
 
-        <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={submit}>
+        <form className="grid gap-x-8 gap-y-6 p-6 sm:grid-cols-2" onSubmit={submit}>
           <div>
             <label className="label" htmlFor="code">
               Event code
             </label>
             <input
               id="code"
-              className="field font-mono uppercase"
+              className="field font-display uppercase tracking-micro"
               required
               placeholder="ARENA-2027"
               value={form.code}
@@ -232,7 +238,7 @@ export function AdminPage() {
               onChange={(event) => setField('startsAt', event.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-6">
             <div>
               <label className="label" htmlFor="ticketPrice">
                 Price (₹)
@@ -267,45 +273,58 @@ export function AdminPage() {
             </div>
           </div>
 
-          <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? 'Saving...' : editingId ? 'Save changes' : 'Create event'}
+              {saving ? 'Saving' : editingId ? 'Save changes' : 'Create event'}
             </button>
-            {editingId ? <span className="text-xs text-slate-500">Seats are changed with the Add seats control below.</span> : null}
+            {editingId ? (
+              <span className="font-serif text-sm italic text-ink/50">
+                Seats are changed with the add seats control below.
+              </span>
+            ) : null}
           </div>
         </form>
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-xl font-semibold text-white">All events</h2>
+        <div className="flex items-baseline justify-between border-b border-ink/20 pb-3">
+          <h2 className="font-display text-xl uppercase leading-none tracking-tightest text-ink">All events</h2>
+          <span className="font-display text-[10px] uppercase tracking-micro text-ink/45">
+            {events.length} total
+          </span>
+        </div>
 
         {loading ? (
           <Spinner label="Loading events" />
         ) : events.length === 0 ? (
-          <EmptyState title="No events yet" hint="Create the first event with the form above." />
+          <EmptyState title="No events yet" hint="Create the first one with the form above." />
         ) : (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-ink/20 border-y border-ink/25">
             {events.map((event) => (
-              <li key={event.id} className="card p-4">
+              <li key={event.id} className="py-5">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-white/5 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                    <div className="flex flex-wrap items-baseline gap-3">
+                      <span className="font-display text-[10px] uppercase tracking-micro text-ink/45">
                         {event.code}
                       </span>
-                      <h3 className="font-display text-base font-semibold text-white">{event.name}</h3>
-                      <span className="badge border-white/15 text-slate-300">{event.category}</span>
+                      <h3 className="font-display text-xl uppercase leading-none tracking-tightest text-ink">
+                        {event.name}
+                      </h3>
+                      <span className="badge border-ink/30 text-ink/60">{event.category}</span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-400">
+                    <p className="mt-1.5 font-serif text-base italic text-ink/65">
                       {event.venue} · {formatDateTime(event.startsAt)} · {formatMoney(event.ticketPrice)}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">{event.seatsAvailable} seats available</p>
+                    <p className="mt-1 font-display text-[10px] uppercase tracking-micro text-ink/45">
+                      {event.seatsAvailable} seats available
+                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-2">
                       <input
-                        className="field w-24 py-2 text-sm"
+                        className="field w-20 py-1.5 text-base"
                         type="number"
                         min={1}
                         placeholder="Seats"
@@ -315,14 +334,14 @@ export function AdminPage() {
                           setSeatDrafts((current) => ({ ...current, [event.id]: changeEvent.target.value }))
                         }
                       />
-                      <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={() => void addSeats(event)}>
+                      <button type="button" className="btn-ghost px-3 py-2" onClick={() => void addSeats(event)}>
                         Add seats
                       </button>
                     </div>
-                    <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={() => startEdit(event)}>
+                    <button type="button" className="btn-ghost px-3 py-2" onClick={() => startEdit(event)}>
                       Edit
                     </button>
-                    <button type="button" className="btn-danger px-3 py-2 text-xs" onClick={() => void remove(event)}>
+                    <button type="button" className="btn-danger px-3 py-2" onClick={() => void remove(event)}>
                       Delete
                     </button>
                   </div>

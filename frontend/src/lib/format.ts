@@ -35,20 +35,15 @@ export function isSoldOut(seatsAvailable: number): boolean {
   return seatsAvailable <= 0;
 }
 
-/** A colour identity per category keeps the cards scannable. */
-export function categoryTheme(category: string): { gradient: string; chip: string } {
-  const themes: Record<string, { gradient: string; chip: string }> = {
-    concert: { gradient: 'from-accent-500/70 via-fuchsia-500/40 to-transparent', chip: 'border-accent-400/40 text-accent-400' },
-    conference: { gradient: 'from-sky-500/60 via-cyan-400/30 to-transparent', chip: 'border-sky-400/40 text-sky-300' },
-    sports: { gradient: 'from-mint/60 via-emerald-400/30 to-transparent', chip: 'border-mint/40 text-mint' },
-    theatre: { gradient: 'from-amber/60 via-orange-400/30 to-transparent', chip: 'border-amber/40 text-amber' },
+/** A single flat accent bar per category, in the reference's restrained palette. */
+export function categoryTheme(category: string): { accent: string } {
+  const themes: Record<string, string> = {
+    concert: 'bg-flame',
+    conference: 'bg-sky',
+    sports: 'bg-moss',
+    theatre: 'bg-clay',
   };
-  return (
-    themes[category.toLowerCase()] ?? {
-      gradient: 'from-slate-500/50 via-slate-400/20 to-transparent',
-      chip: 'border-slate-400/40 text-slate-300',
-    }
-  );
+  return { accent: themes[category.toLowerCase()] ?? 'bg-oxblood' };
 }
 
 /** Formats a local datetime input value for the API (ISO 8601 with offset). */

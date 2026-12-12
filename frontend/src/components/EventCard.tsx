@@ -9,52 +9,50 @@ interface EventCardProps {
   onManage?: (event: EventItem) => void;
 }
 
-/** One event in the dashboard grid. */
+/**
+ * One event in the dashboard grid.
+ *
+ * The card is a sheet of paper with hairlines: micro caps for the metadata,
+ * condensed caps for the name, and the serif carrying the details.
+ */
 export function EventCard({ event, onBook, onManage }: EventCardProps) {
-  const theme = categoryTheme(event.category);
   const soldOut = isSoldOut(event.seatsAvailable);
   const started = hasStarted(event.startsAt);
   const bookable = !soldOut && !started;
+  const theme = categoryTheme(event.category);
 
   return (
-    <article className="card group flex flex-col overflow-hidden">
-      <div className={`h-24 bg-gradient-to-br ${theme.gradient} p-4`}>
-        <div className="flex items-start justify-between gap-2">
-          <span className={`badge bg-ink-950/60 ${theme.chip}`}>
-            <CategoryIcon category={event.category} className="h-3.5 w-3.5" />
-            {event.category}
-          </span>
-          <span className="rounded-lg bg-ink-950/70 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-slate-300">
-            {event.code}
-          </span>
-        </div>
+    <article className="group flex flex-col border border-ink/25 bg-cream transition-colors duration-200 ease-editorial hover:border-ink">
+      <div className="flex items-center justify-between gap-2 border-b border-ink/20 px-4 py-2.5">
+        <span className="flex items-center gap-1.5 font-display text-[10px] uppercase tracking-micro text-ink/70">
+          <CategoryIcon category={event.category} className="h-3 w-3" />
+          {event.category}
+        </span>
+        <span className="font-display text-[10px] uppercase tracking-micro text-ink/40">{event.code}</span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-5">
-        <div>
-          <h3 className="font-display text-lg font-semibold leading-snug text-white">{event.name}</h3>
-          <p className="mt-1 text-sm text-slate-400">{event.venue}</p>
+      <div className="flex flex-1 flex-col gap-5 p-5">
+        <h3 className="font-display text-[26px] uppercase leading-[0.92] tracking-tightest text-ink">
+          {event.name}
+        </h3>
+
+        <p className="font-serif text-base italic text-ink/70">{event.venue}</p>
+
+        <div className="mt-auto space-y-3">
+          <div className="flex items-baseline justify-between gap-3 border-t border-ink/15 pt-3">
+            <span className="font-display text-[10px] uppercase tracking-micro text-ink/45">When</span>
+            <span className="font-serif text-sm text-ink/85">{formatDateTime(event.startsAt)}</span>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="font-display text-[10px] uppercase tracking-micro text-ink/45">Price</span>
+            <span className="font-serif text-sm text-ink/85">{formatMoney(event.ticketPrice)} per seat</span>
+          </div>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <dt className="text-[11px] uppercase tracking-wider text-slate-500">When</dt>
-            <dd className="text-slate-200">{formatDateTime(event.startsAt)}</dd>
-          </div>
-          <div>
-            <dt className="text-[11px] uppercase tracking-wider text-slate-500">Price</dt>
-            <dd className="text-slate-200">{formatMoney(event.ticketPrice)} <span className="text-slate-500">/ seat</span></dd>
-          </div>
-        </dl>
-
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/20 pt-4">
           <span
-            className={`badge ${
-              started
-                ? 'border-slate-500/40 text-slate-400'
-                : soldOut
-                  ? 'border-rose-400/40 text-rose-300'
-                  : 'border-mint/40 text-mint'
+            className={`font-display text-[10px] uppercase tracking-micro ${
+              started ? 'text-ink/40' : soldOut ? 'text-oxblood' : 'text-ink'
             }`}
           >
             {started ? 'Already started' : soldOut ? 'Sold out' : `${event.seatsAvailable} seats left`}
@@ -62,7 +60,7 @@ export function EventCard({ event, onBook, onManage }: EventCardProps) {
 
           <div className="flex items-center gap-2">
             {onManage ? (
-              <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={() => onManage(event)}>
+              <button type="button" className="btn-ghost px-3 py-2" onClick={() => onManage(event)}>
                 Manage
               </button>
             ) : null}
@@ -78,6 +76,7 @@ export function EventCard({ event, onBook, onManage }: EventCardProps) {
           </div>
         </div>
       </div>
+      <span className={`block h-1 w-full ${theme.accent}`} aria-hidden="true" />
     </article>
   );
 }

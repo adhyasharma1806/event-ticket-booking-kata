@@ -15,9 +15,9 @@ interface ToastApi {
 const ToastContext = createContext<ToastApi | null>(null);
 
 const STYLES: Record<ToastKind, string> = {
-  success: 'border-mint/40 bg-mint/10 text-mint',
-  error: 'border-rose-400/40 bg-rose-500/10 text-rose-200',
-  info: 'border-white/15 bg-white/10 text-slate-200',
+  success: 'border-ink bg-ink text-paper',
+  error: 'border-oxblood bg-oxblood text-paper',
+  info: 'border-ink/40 bg-cream text-ink',
 };
 
 /** Small toast stack so every action gives visible feedback. */
@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto w-full max-w-sm rounded-xl border px-4 py-3 text-sm shadow-card backdrop-blur ${STYLES[toast.kind]}`}
+            className={`pointer-events-auto w-full max-w-sm border px-4 py-3 font-display text-[11px] uppercase tracking-micro ${STYLES[toast.kind]}`}
           >
             {toast.message}
           </div>
