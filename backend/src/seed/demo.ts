@@ -9,6 +9,23 @@ export interface DemoSeedOptions {
 }
 
 /**
+ * The instant for a sample event: `offsetDays` from today, at 7:30 pm India
+ * time, because every demo venue is in India.
+ *
+ * The offset is explicit on purpose. Building the time from the clock of the
+ * machine that runs the seed means a server running in UTC stores 19:30 UTC, and
+ * every attendee in India then sees the event at half past midnight.
+ */
+export function demoStartAt(offsetDays: number, hour = 19): string {
+  const istOffsetMinutes = 330;
+  const istNow = new Date(Date.now() + istOffsetMinutes * 60_000);
+  istNow.setUTCDate(istNow.getUTCDate() + offsetDays);
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  const date = `${istNow.getUTCFullYear()}-${pad(istNow.getUTCMonth() + 1)}-${pad(istNow.getUTCDate())}`;
+  return new Date(`${date}T${pad(hour)}:30:00+05:30`).toISOString();
+}
+
+/**
  * Seeds the admin account, a demo attendee and four sample events.
  *
  * Shared by the CLI seed script and the serverless entry point, which seeds an
@@ -40,12 +57,7 @@ export async function seedDemoData(
   const admin = (await services.users.findByEmail(adminEmail))!;
   const actor = { id: admin.id, role: admin.role, email: admin.email };
 
-  const day = (offsetDays: number, hour = 19): string => {
-    const date = new Date();
-    date.setDate(date.getDate() + offsetDays);
-    date.setHours(hour, 30, 0, 0);
-    return date.toISOString();
-  };
+  const day = demoStartAt;
 
   const samples = [
     { code: 'ARENA-2027', name: 'Arena Nights Live', venue: 'Jaipur Exhibition Centre', category: 'concert', startsAt: day(9), ticketPrice: 1800, seatsAvailable: 120 },
