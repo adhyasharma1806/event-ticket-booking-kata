@@ -26,13 +26,30 @@ export function openDatabase(file: string): Db {
   return db;
 }
 
-/** Runs a unit of work atomically. Nested calls join the outer transaction. */
+/** Runs a unit of work atomically. */
 export interface TransactionRunner {
-  run<T>(work: () => T): T;
+  run<T>(work: () => Promise<T>): Promise<T>;
 }
 
+/**
+ * SQLite transaction runner.
+ *
+ * better-sqlite3's own `transaction()` helper cannot wrap async work, so the
+ * transaction is driven explicitly. The connection is single-threaded, so
+ * BEGIN/COMMIT around the awaited work is safe here.
+ */
 export function createTransactionRunner(db: Db): TransactionRunner {
   return {
-    run: <T>(work: () => T): T => db.transaction(work)(),
+    async run<T>(work: () => Promise<T>): Promise<T> {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const result = await work();
+        db.exec('COMMIT');
+        return result;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
   };
 }

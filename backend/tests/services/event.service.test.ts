@@ -4,10 +4,10 @@ import { NOW } from '../helpers/fixtures';
 
 describe('EventService', () => {
   describe('createEvent', () => {
-    it('creates an event with a normalised code and a UTC start time', () => {
+    it('creates an event with a normalised code and a UTC start time', async () => {
       const { eventService } = buildContext();
 
-      const created = eventService.createEvent(adminActor, eventInput({ code: ' kata-2027 ', startsAt: '2026-12-22T18:30:00+05:30' }));
+      const created = await eventService.createEvent(adminActor, eventInput({ code: ' kata-2027 ', startsAt: '2026-12-22T18:30:00+05:30' }));
 
       expect(created.code).toBe('KATA-2027');
       expect(created.startsAt).toBe('2026-12-22T13:00:00.000Z');
@@ -16,16 +16,16 @@ describe('EventService', () => {
       expect(created.createdAt).toBe(NOW);
     });
 
-    it('refuses a duplicate event code, ignoring case', () => {
+    it('refuses a duplicate event code, ignoring case', async () => {
       const { eventService } = buildContext();
-      eventService.createEvent(adminActor, eventInput({ code: 'KATA-2027' }));
+      await eventService.createEvent(adminActor, eventInput({ code: 'KATA-2027' }));
 
-      expect(() => eventService.createEvent(adminActor, eventInput({ code: 'kata-2027' }))).toThrow(ConflictError);
+      await expect(eventService.createEvent(adminActor, eventInput({ code: 'kata-2027' }))).rejects.toThrow(ConflictError);
     });
 
-    it('refuses a non-admin caller', () => {
+    it('refuses a non-admin caller', async () => {
       const { eventService } = buildContext();
-      expect(() => eventService.createEvent(userActor, eventInput())).toThrow(ForbiddenError);
+      await expect(eventService.createEvent(userActor, eventInput())).rejects.toThrow(ForbiddenError);
     });
 
     it.each([
@@ -38,18 +38,18 @@ describe('EventService', () => {
       ['negative seats', { seatsAvailable: -5 }],
       ['an unparseable start time', { startsAt: 'next tuesday' }],
       ['a malformed event code', { code: 'bad code!' }],
-    ])('rejects %s', (_label, overrides) => {
+    ])('rejects %s', async (_label, overrides) => {
       const { eventService } = buildContext();
-      expect(() => eventService.createEvent(adminActor, eventInput(overrides as never))).toThrow(ValidationError);
+      await expect(eventService.createEvent(adminActor, eventInput(overrides as never))).rejects.toThrow(ValidationError);
     });
   });
 
   describe('updateEvent', () => {
-    it('updates the fields that were sent and leaves the rest alone', () => {
+    it('updates the fields that were sent and leaves the rest alone', async () => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput());
+      const created = await eventService.createEvent(adminActor, eventInput());
 
-      const updated = eventService.updateEvent(adminActor, created.id, { name: 'Kata Live Reloaded', ticketPrice: 2000 });
+      const updated = await eventService.updateEvent(adminActor, created.id, { name: 'Kata Live Reloaded', ticketPrice: 2000 });
 
       expect(updated.name).toBe('Kata Live Reloaded');
       expect(updated.pricePaise).toBe(200000);
@@ -57,156 +57,156 @@ describe('EventService', () => {
       expect(updated.code).toBe(created.code);
     });
 
-    it('allows keeping its own code', () => {
+    it('allows keeping its own code', async () => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput());
+      const created = await eventService.createEvent(adminActor, eventInput());
 
-      expect(() => eventService.updateEvent(adminActor, created.id, { code: 'kata-2027' })).not.toThrow();
+      await expect(eventService.updateEvent(adminActor, created.id, { code: 'kata-2027' })).resolves.toBeDefined();
     });
 
-    it('refuses a code that belongs to another event', () => {
+    it('refuses a code that belongs to another event', async () => {
       const { eventService } = buildContext();
-      eventService.createEvent(adminActor, eventInput({ code: 'FIRST-1' }));
-      const second = eventService.createEvent(adminActor, eventInput({ code: 'SECOND-2' }));
+      await eventService.createEvent(adminActor, eventInput({ code: 'FIRST-1' }));
+      const second = await eventService.createEvent(adminActor, eventInput({ code: 'SECOND-2' }));
 
-      expect(() => eventService.updateEvent(adminActor, second.id, { code: 'first-1' })).toThrow(ConflictError);
+      await expect(eventService.updateEvent(adminActor, second.id, { code: 'first-1' })).rejects.toThrow(ConflictError);
     });
 
-    it('refuses to change seats, which is what add-seats is for', () => {
+    it('refuses to change seats, which is what add-seats is for', async () => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput());
+      const created = await eventService.createEvent(adminActor, eventInput());
 
-      expect(() => eventService.updateEvent(adminActor, created.id, { seatsAvailable: 5 } as never)).toThrow(
+      await expect(eventService.updateEvent(adminActor, created.id, { seatsAvailable: 5 } as never)).rejects.toThrow(
         ValidationError,
       );
     });
 
-    it('reports a missing event as not found', () => {
+    it('reports a missing event as not found', async () => {
       const { eventService } = buildContext();
-      expect(() => eventService.updateEvent(adminActor, 'nope', { name: 'x' })).toThrow(NotFoundError);
+      await expect(eventService.updateEvent(adminActor, 'nope', { name: 'x' })).rejects.toThrow(NotFoundError);
     });
 
-    it('refuses a non-admin caller', () => {
+    it('refuses a non-admin caller', async () => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput());
-      expect(() => eventService.updateEvent(userActor, created.id, { name: 'x' })).toThrow(ForbiddenError);
+      const created = await eventService.createEvent(adminActor, eventInput());
+      await expect(eventService.updateEvent(userActor, created.id, { name: 'x' })).rejects.toThrow(ForbiddenError);
     });
   });
 
   describe('deleteEvent', () => {
-    it('deletes an event nobody has booked', () => {
+    it('deletes an event nobody has booked', async () => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput());
+      const created = await eventService.createEvent(adminActor, eventInput());
 
-      eventService.deleteEvent(adminActor, created.id);
+      await eventService.deleteEvent(adminActor, created.id);
 
-      expect(() => eventService.getEvent(created.id)).toThrow(NotFoundError);
+      await expect(eventService.getEvent(created.id)).rejects.toThrow(NotFoundError);
     });
 
-    it('reports a missing event as not found', () => {
+    it('reports a missing event as not found', async () => {
       const { eventService } = buildContext();
-      expect(() => eventService.deleteEvent(adminActor, 'nope')).toThrow(NotFoundError);
+      await expect(eventService.deleteEvent(adminActor, 'nope')).rejects.toThrow(NotFoundError);
     });
   });
 
   describe('addSeats', () => {
-    it('adds seats and returns the updated event', () => {
+    it('adds seats and returns the updated event', async () => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput({ seatsAvailable: 10 }));
+      const created = await eventService.createEvent(adminActor, eventInput({ seatsAvailable: 10 }));
 
-      expect(eventService.addSeats(adminActor, created.id, 50).seatsAvailable).toBe(60);
+      expect((await eventService.addSeats(adminActor, created.id, 50)).seatsAvailable).toBe(60);
     });
 
-    it.each([0, -3, 2.5])('rejects the seat count %p', (seats) => {
+    it.each([0, -3, 2.5])('rejects the seat count %p', async (seats) => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput());
-      expect(() => eventService.addSeats(adminActor, created.id, seats)).toThrow(ValidationError);
+      const created = await eventService.createEvent(adminActor, eventInput());
+      await expect(eventService.addSeats(adminActor, created.id, seats)).rejects.toThrow(ValidationError);
     });
 
-    it('refuses a non-admin caller', () => {
+    it('refuses a non-admin caller', async () => {
       const { eventService } = buildContext();
-      const created = eventService.createEvent(adminActor, eventInput());
-      expect(() => eventService.addSeats(userActor, created.id, 5)).toThrow(ForbiddenError);
+      const created = await eventService.createEvent(adminActor, eventInput());
+      await expect(eventService.addSeats(userActor, created.id, 5)).rejects.toThrow(ForbiddenError);
     });
   });
 
   describe('listing and searching', () => {
-    function seedTwoEvents() {
+    async function seedTwoEvents() {
       const context = buildContext();
-      context.eventService.createEvent(
+      await context.eventService.createEvent(
         adminActor,
         eventInput({ code: 'PAST-1', name: 'Past Gala', startsAt: '2026-12-01T10:00:00.000Z' }),
       );
-      context.eventService.createEvent(
+      await context.eventService.createEvent(
         adminActor,
         eventInput({ code: 'FUTURE-1', name: 'Future Gala', venue: 'Delhi Arena', category: 'conference' }),
       );
       return context;
     }
 
-    it('lists only upcoming events, soonest first', () => {
-      const { eventService } = seedTwoEvents();
+    it('lists only upcoming events, soonest first', async () => {
+      const { eventService } = await seedTwoEvents();
 
-      const events = eventService.listEvents(userActor);
+      const events = await eventService.listEvents(userActor);
 
-      expect(events.map((event) => event.code)).toEqual(['FUTURE-1']);
+      expect(await events.map((event) => event.code)).toEqual(['FUTURE-1']);
     });
 
-    it('lets an admin include past events', () => {
-      const { eventService } = seedTwoEvents();
+    it('lets an admin include past events', async () => {
+      const { eventService } = await seedTwoEvents();
 
-      const events = eventService.listEvents(adminActor, { includePast: true });
+      const events = await eventService.listEvents(adminActor, { includePast: true });
 
-      expect(events.map((event) => event.code)).toEqual(['PAST-1', 'FUTURE-1']);
+      expect(await events.map((event) => event.code)).toEqual(['PAST-1', 'FUTURE-1']);
     });
 
-    it('refuses includePast for a regular user', () => {
-      const { eventService } = seedTwoEvents();
-      expect(() => eventService.listEvents(userActor, { includePast: true })).toThrow(ForbiddenError);
+    it('refuses includePast for a regular user', async () => {
+      const { eventService } = await seedTwoEvents();
+      await expect(eventService.listEvents(userActor, { includePast: true })).rejects.toThrow(ForbiddenError);
     });
 
-    it('searches by partial name, ignoring case', () => {
-      const { eventService } = seedTwoEvents();
-      expect(eventService.searchEvents({ name: 'future' }).map((e) => e.code)).toEqual(['FUTURE-1']);
+    it('searches by partial name, ignoring case', async () => {
+      const { eventService } = await seedTwoEvents();
+      expect((await eventService.searchEvents({ name: 'future' })).map((e) => e.code)).toEqual(['FUTURE-1']);
     });
 
-    it('searches by venue and category', () => {
-      const { eventService } = seedTwoEvents();
-      expect(eventService.searchEvents({ venue: 'delhi' }).map((e) => e.code)).toEqual(['FUTURE-1']);
-      expect(eventService.searchEvents({ category: 'CONFERENCE' }).map((e) => e.code)).toEqual(['FUTURE-1']);
+    it('searches by venue and category', async () => {
+      const { eventService } = await seedTwoEvents();
+      expect((await eventService.searchEvents({ venue: 'delhi' })).map((e) => e.code)).toEqual(['FUTURE-1']);
+      expect((await eventService.searchEvents({ category: 'CONFERENCE' })).map((e) => e.code)).toEqual(['FUTURE-1']);
     });
 
-    it('searches by date range', () => {
-      const { eventService } = seedTwoEvents();
-      const events = eventService.searchEvents({ from: '2026-12-20T00:00:00.000Z', to: '2026-12-31T00:00:00.000Z' });
-      expect(events.map((e) => e.code)).toEqual(['FUTURE-1']);
+    it('searches by date range', async () => {
+      const { eventService } = await seedTwoEvents();
+      const events = await eventService.searchEvents({ from: '2026-12-20T00:00:00.000Z', to: '2026-12-31T00:00:00.000Z' });
+      expect(await events.map((e) => e.code)).toEqual(['FUTURE-1']);
     });
 
-    it('searches by price range in rupees', () => {
-      const { eventService } = seedTwoEvents();
-      expect(eventService.searchEvents({ minPrice: 1000, maxPrice: 2000 }).map((e) => e.code)).toEqual(['FUTURE-1']);
-      expect(eventService.searchEvents({ minPrice: 2000 })).toEqual([]);
+    it('searches by price range in rupees', async () => {
+      const { eventService } = await seedTwoEvents();
+      expect((await eventService.searchEvents({ minPrice: 1000, maxPrice: 2000 })).map((e) => e.code)).toEqual(['FUTURE-1']);
+      expect(await eventService.searchEvents({ minPrice: 2000 })).toEqual([]);
     });
 
-    it('combines filters', () => {
-      const { eventService } = seedTwoEvents();
-      expect(eventService.searchEvents({ name: 'gala', venue: 'delhi', category: 'conference' })).toHaveLength(1);
-      expect(eventService.searchEvents({ name: 'gala', category: 'concert' })).toEqual([]);
+    it('combines filters', async () => {
+      const { eventService } = await seedTwoEvents();
+      expect(await eventService.searchEvents({ name: 'gala', venue: 'delhi', category: 'conference' })).toHaveLength(1);
+      expect(await eventService.searchEvents({ name: 'gala', category: 'concert' })).toEqual([]);
     });
 
-    it('rejects a reversed date range and a reversed price range', () => {
-      const { eventService } = seedTwoEvents();
-      expect(() =>
+    it('rejects a reversed date range and a reversed price range', async () => {
+      const { eventService } = await seedTwoEvents();
+      await expect(
         eventService.searchEvents({ from: '2027-01-01T00:00:00.000Z', to: '2026-01-01T00:00:00.000Z' }),
-      ).toThrow(ValidationError);
-      expect(() => eventService.searchEvents({ minPrice: 500, maxPrice: 100 })).toThrow(ValidationError);
+      ).rejects.toThrow(ValidationError);
+      await expect(eventService.searchEvents({ minPrice: 500, maxPrice: 100 })).rejects.toThrow(ValidationError);
     });
 
-    it('returns a single event by id and reports a missing one', () => {
-      const { eventService } = seedTwoEvents();
-      const all = eventService.listEvents(userActor);
-      expect(eventService.getEvent(all[0]!.id).code).toBe('FUTURE-1');
-      expect(() => eventService.getEvent('missing')).toThrow(NotFoundError);
+    it('returns a single event by id and reports a missing one', async () => {
+      const { eventService } = await seedTwoEvents();
+      const all = await eventService.listEvents(userActor);
+      expect((await eventService.getEvent(all[0]!.id)).code).toBe('FUTURE-1');
+      await expect(eventService.getEvent('missing')).rejects.toThrow(NotFoundError);
     });
   });
 });

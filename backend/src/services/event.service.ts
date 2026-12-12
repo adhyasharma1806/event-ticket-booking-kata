@@ -81,15 +81,15 @@ export class EventService {
     private readonly clock: Clock,
   ) {}
 
-  createEvent(actor: Actor, input: CreateEventInput): Event {
+  async createEvent(actor: Actor, input: CreateEventInput): Promise<Event> {
     this.assertAdmin(actor);
 
     validateEventCode(input.code);
     const code = normalizeEventCode(input.code);
-    this.assertCodeIsFree(code);
+    await this.assertCodeIsFree(code);
 
     const now = this.clock.now().toISOString();
-    return this.events.create({
+    return await this.events.create({
       id: randomUUID(),
       code,
       name: assertNonEmptyText(input.name, 'Event name'),
@@ -103,9 +103,9 @@ export class EventService {
     });
   }
 
-  updateEvent(actor: Actor, eventId: string, input: UpdateEventInput): Event {
+  async updateEvent(actor: Actor, eventId: string, input: UpdateEventInput): Promise<Event> {
     this.assertAdmin(actor);
-    const existing = this.getEvent(eventId);
+    const existing = await this.getEvent(eventId);
 
     if (input.seatsAvailable !== undefined) {
       throw new ValidationError(
@@ -119,7 +119,7 @@ export class EventService {
       validateEventCode(input.code);
       const code = normalizeEventCode(input.code);
       if (code !== existing.code) {
-        this.assertCodeIsFree(code);
+        await this.assertCodeIsFree(code);
         patch.code = code;
       }
     }
@@ -129,14 +129,14 @@ export class EventService {
     if (input.startsAt !== undefined) patch.startsAt = toUtcInstant(input.startsAt);
     if (input.ticketPrice !== undefined) patch.pricePaise = toPricePaise(input.ticketPrice);
 
-    return this.events.update(eventId, patch);
+    return await this.events.update(eventId, patch);
   }
 
-  deleteEvent(actor: Actor, eventId: string): void {
+  async deleteEvent(actor: Actor, eventId: string): Promise<void> {
     this.assertAdmin(actor);
-    this.getEvent(eventId);
+    await this.getEvent(eventId);
 
-    const confirmed = this.events.countConfirmedBookings(eventId);
+    const confirmed = await this.events.countConfirmedBookings(eventId);
     if (confirmed > 0) {
       throw new ConflictError(
         'EVENT_HAS_BOOKINGS',
@@ -144,11 +144,11 @@ export class EventService {
         { confirmedBookings: confirmed },
       );
     }
-    this.events.delete(eventId);
+    await this.events.delete(eventId);
   }
 
-  getEvent(eventId: string): Event {
-    const event = this.events.findById(eventId);
+  async getEvent(eventId: string): Promise<Event> {
+    const event = await this.events.findById(eventId);
     if (!event) {
       throw new NotFoundError('Event not found.');
     }
@@ -156,15 +156,15 @@ export class EventService {
   }
 
   /** Upcoming events for everyone; admins may ask for the past as well. */
-  listEvents(actor: Actor, options: { includePast?: boolean } = {}): Event[] {
+  async listEvents(actor: Actor, options: { includePast?: boolean } = {}): Promise<Event[]> {
     if (options.includePast) {
       this.assertAdmin(actor);
-      return this.events.listAll();
+      return await this.events.listAll();
     }
-    return this.events.listUpcoming(this.clock.now().toISOString());
+    return await this.events.listUpcoming(this.clock.now().toISOString());
   }
 
-  searchEvents(query: SearchEventsQuery, actor?: Actor): Event[] {
+  async searchEvents(query: SearchEventsQuery, actor?: Actor): Promise<Event[]> {
     if (query.includePast && actor && actor.role !== 'admin') {
       throw new ForbiddenError('Only an admin can include past events in a search.');
     }
@@ -192,20 +192,20 @@ export class EventService {
       throw new ValidationError('The minimum price must be less than or equal to the maximum price.');
     }
 
-    return this.events.search(filters, this.clock.now().toISOString());
+    return await this.events.search(filters, this.clock.now().toISOString());
   }
 
-  addSeats(actor: Actor, eventId: string, seats: number): Event {
+  async addSeats(actor: Actor, eventId: string, seats: number): Promise<Event> {
     this.assertAdmin(actor);
-    this.getEvent(eventId);
+    await this.getEvent(eventId);
     if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1) {
       throw new ValidationError('Seats to add must be a whole number of at least 1.', { seats });
     }
-    return this.events.addSeats(eventId, seats);
+    return await this.events.addSeats(eventId, seats);
   }
 
-  private assertCodeIsFree(code: string): void {
-    if (this.events.findByCode(code)) {
+  private async assertCodeIsFree(code: string): Promise<void> {
+    if (await this.events.findByCode(code)) {
       throw new ConflictError('EVENT_CODE_TAKEN', `Event code ${code} is already in use.`, { code });
     }
   }

@@ -33,7 +33,7 @@ describe('AuthService', () => {
         password: 'Sup3rSecret!',
       });
 
-      const stored = users.findByEmail('asha@example.com');
+      const stored = await users.findByEmail('asha@example.com');
       expect(stored).not.toBeNull();
       expect(stored!.passwordHash).not.toBe('Sup3rSecret!');
       expect(result.token).toEqual(expect.any(String));
@@ -52,7 +52,7 @@ describe('AuthService', () => {
 
       await auth.register({ name: 'Asha Rao', email: '  ASHA@Example.com ', password: 'Sup3rSecret!' });
 
-      expect(users.findByEmail('asha@example.com')).not.toBeNull();
+      expect(await users.findByEmail('asha@example.com')).not.toBeNull();
     });
 
     it('rejects a duplicate email, whatever its casing', async () => {
@@ -127,7 +127,7 @@ describe('AuthService', () => {
         password: 'Admin@12345',
       });
 
-      expect(users.findByEmail('admin@example.com')?.role).toBe('admin');
+      expect((await users.findByEmail('admin@example.com'))?.role).toBe('admin');
     });
 
     it('refuses to provision the same admin twice', async () => {

@@ -25,7 +25,7 @@ function toUser(row: UserRow): User {
 export class SqliteUserRepository implements UserRepository {
   constructor(private readonly db: Db) {}
 
-  create(user: NewUser): User {
+  async create(user: NewUser): Promise<User> {
     this.db
       .prepare(
         `INSERT INTO users (id, name, email, password_hash, role, created_at)
@@ -35,12 +35,12 @@ export class SqliteUserRepository implements UserRepository {
     return { ...user };
   }
 
-  findById(id: string): User | null {
+  async findById(id: string): Promise<User | null> {
     const row = this.db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow | undefined;
     return row ? toUser(row) : null;
   }
 
-  findByEmail(email: string): User | null {
+  async findByEmail(email: string): Promise<User | null> {
     const row = this.db
       .prepare('SELECT * FROM users WHERE email = ? COLLATE NOCASE')
       .get(email) as UserRow | undefined;

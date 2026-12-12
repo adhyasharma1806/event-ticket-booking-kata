@@ -45,7 +45,7 @@ const PATCHABLE_COLUMNS: Record<keyof EventPatch, string> = {
 export class SqliteEventRepository implements EventRepository {
   constructor(private readonly db: Db) {}
 
-  create(event: NewEvent): Event {
+  async create(event: NewEvent): Promise<Event> {
     this.db
       .prepare(
         `INSERT INTO events (id, code, name, venue, category, starts_at, price_paise, seats_available, created_at, updated_at)
@@ -55,19 +55,19 @@ export class SqliteEventRepository implements EventRepository {
     return { ...event };
   }
 
-  findById(id: string): Event | null {
+  async findById(id: string): Promise<Event | null> {
     const row = this.db.prepare('SELECT * FROM events WHERE id = ?').get(id) as EventRow | undefined;
     return row ? toEvent(row) : null;
   }
 
-  findByCode(code: string): Event | null {
+  async findByCode(code: string): Promise<Event | null> {
     const row = this.db
       .prepare('SELECT * FROM events WHERE code = ? COLLATE NOCASE')
       .get(code) as EventRow | undefined;
     return row ? toEvent(row) : null;
   }
 
-  update(id: string, patch: EventPatch): Event {
+  async update(id: string, patch: EventPatch): Promise<Event> {
     const entries = Object.entries(patch).filter(([, value]) => value !== undefined) as [
       keyof EventPatch,
       string | number,
@@ -79,30 +79,30 @@ export class SqliteEventRepository implements EventRepository {
         .prepare(`UPDATE events SET ${assignments.join(', ')} WHERE id = @id`)
         .run({ ...params, id });
     }
-    const updated = this.findById(id);
+    const updated = await this.findById(id);
     if (!updated) {
       throw new Error(`Event ${id} disappeared during update`);
     }
     return updated;
   }
 
-  delete(id: string): void {
+  async delete(id: string): Promise<void> {
     this.db.prepare('DELETE FROM events WHERE id = ?').run(id);
   }
 
-  listUpcoming(nowIso: string): Event[] {
+  async listUpcoming(nowIso: string): Promise<Event[]> {
     const rows = this.db
       .prepare('SELECT * FROM events WHERE starts_at >= ? ORDER BY starts_at ASC')
       .all(nowIso) as EventRow[];
     return rows.map(toEvent);
   }
 
-  listAll(): Event[] {
+  async listAll(): Promise<Event[]> {
     const rows = this.db.prepare('SELECT * FROM events ORDER BY starts_at ASC').all() as EventRow[];
     return rows.map(toEvent);
   }
 
-  search(filters: EventSearchFilters, nowIso: string): Event[] {
+  async search(filters: EventSearchFilters, nowIso: string): Promise<Event[]> {
     const where: string[] = [];
     const params: Record<string, string | number> = {};
 
@@ -144,7 +144,7 @@ export class SqliteEventRepository implements EventRepository {
     return rows.map(toEvent);
   }
 
-  reserveSeats(eventId: string, tickets: number): boolean {
+  async reserveSeats(eventId: string, tickets: number): Promise<boolean> {
     // The guard lives in the WHERE clause so the read and the write are one
     // statement: two concurrent bookings cannot both see the same free seat.
     const result = this.db
@@ -155,24 +155,24 @@ export class SqliteEventRepository implements EventRepository {
     return result.changes === 1;
   }
 
-  releaseSeats(eventId: string, tickets: number): void {
+  async releaseSeats(eventId: string, tickets: number): Promise<void> {
     this.db
       .prepare('UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ?')
       .run(tickets, new Date().toISOString(), eventId);
   }
 
-  addSeats(eventId: string, seats: number): Event {
+  async addSeats(eventId: string, seats: number): Promise<Event> {
     this.db
       .prepare('UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ?')
       .run(seats, new Date().toISOString(), eventId);
-    const updated = this.findById(eventId);
+    const updated = await this.findById(eventId);
     if (!updated) {
       throw new Error(`Event ${eventId} disappeared during add-seats`);
     }
     return updated;
   }
 
-  countConfirmedBookings(eventId: string): number {
+  async countConfirmedBookings(eventId: string): Promise<number> {
     const row = this.db
       .prepare("SELECT COUNT(*) AS total FROM bookings WHERE event_id = ? AND status = 'confirmed'")
       .get(eventId) as { total: number };

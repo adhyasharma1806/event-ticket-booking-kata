@@ -24,9 +24,9 @@ export interface NewUser {
 }
 
 export interface UserRepository {
-  create(user: NewUser): User;
-  findById(id: string): User | null;
-  findByEmail(email: string): User | null;
+  create(user: NewUser): Promise<User>;
+  findById(id: string): Promise<User | null>;
+  findByEmail(email: string): Promise<User | null>;
 }
 
 export interface NewEvent {
@@ -45,25 +45,25 @@ export interface NewEvent {
 export type EventPatch = Partial<Omit<NewEvent, 'id' | 'createdAt'>>;
 
 export interface EventRepository {
-  create(event: NewEvent): Event;
-  findById(id: string): Event | null;
-  findByCode(code: string): Event | null;
-  update(id: string, patch: EventPatch): Event;
-  delete(id: string): void;
+  create(event: NewEvent): Promise<Event>;
+  findById(id: string): Promise<Event | null>;
+  findByCode(code: string): Promise<Event | null>;
+  update(id: string, patch: EventPatch): Promise<Event>;
+  delete(id: string): Promise<void>;
   /** Upcoming events (start time at or after `nowIso`), soonest first. */
-  listUpcoming(nowIso: string): Event[];
+  listUpcoming(nowIso: string): Promise<Event[]>;
   /** All events, past included, soonest first. */
-  listAll(): Event[];
-  search(filters: EventSearchFilters, nowIso: string): Event[];
+  listAll(): Promise<Event[]>;
+  search(filters: EventSearchFilters, nowIso: string): Promise<Event[]>;
   /**
    * Atomically takes seats off an event. Returns false when there were not
    * enough seats left, which is the only safe way to avoid overselling.
    */
-  reserveSeats(eventId: string, tickets: number): boolean;
+  reserveSeats(eventId: string, tickets: number): Promise<boolean>;
   /** Gives seats back, e.g. when a booking is cancelled. */
-  releaseSeats(eventId: string, tickets: number): void;
-  addSeats(eventId: string, seats: number): Event;
-  countConfirmedBookings(eventId: string): number;
+  releaseSeats(eventId: string, tickets: number): Promise<void>;
+  addSeats(eventId: string, seats: number): Promise<Event>;
+  countConfirmedBookings(eventId: string): Promise<number>;
 }
 
 export interface NewBooking {
@@ -78,13 +78,13 @@ export interface NewBooking {
 }
 
 export interface BookingRepository {
-  create(booking: NewBooking): Booking;
-  findById(id: string): Booking | null;
+  create(booking: NewBooking): Promise<Booking>;
+  findById(id: string): Promise<Booking | null>;
   /** The caller's bookings, newest first, each with its event attached. */
-  listByUser(userId: string): BookingWithEvent[];
+  listByUser(userId: string): Promise<BookingWithEvent[]>;
   /**
    * Flips a confirmed booking to cancelled. Returns false when the booking was
    * not confirmed (already cancelled), so the caller can detect a double cancel.
    */
-  markCancelled(id: string, cancelledAt: string): boolean;
+  markCancelled(id: string, cancelledAt: string): Promise<boolean>;
 }

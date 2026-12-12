@@ -57,7 +57,7 @@ export class AuthService {
 
   async login(input: LoginInput): Promise<AuthResult> {
     const email = normalizeEmail(input.email);
-    const user = this.users.findByEmail(email);
+    const user = await this.users.findByEmail(email);
 
     // Same message and same work for unknown email and wrong password.
     const passwordMatches = user
@@ -77,11 +77,11 @@ export class AuthService {
     assertValidPassword(input.password);
 
     const email = normalizeEmail(input.email);
-    if (this.users.findByEmail(email)) {
+    if (await this.users.findByEmail(email)) {
       throw new ConflictError('EMAIL_TAKEN', 'An account with this email already exists.');
     }
 
-    const user = this.users.create({
+    const user = await this.users.create({
       id: randomUUID(),
       name: input.name.trim(),
       email,

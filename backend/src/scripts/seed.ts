@@ -17,14 +17,14 @@ async function seed(): Promise<void> {
   const adminPassword = process.env.ADMIN_PASSWORD ?? 'Admin@12345';
   const adminName = process.env.ADMIN_NAME ?? 'Kata Admin';
 
-  if (!services.users.findByEmail(adminEmail)) {
+  if (!(await services.users.findByEmail(adminEmail))) {
     await services.auth.provisionAdmin({ name: adminName, email: adminEmail, password: adminPassword });
     console.log(`Admin ready: ${adminEmail}`);
   } else {
     console.log(`Admin already exists: ${adminEmail}`);
   }
 
-  const admin = services.users.findByEmail(adminEmail)!;
+  const admin = (await services.users.findByEmail(adminEmail))!;
   const actor = { id: admin.id, role: admin.role, email: admin.email };
 
   const day = (offsetDays: number, hour = 19): string => {
@@ -42,10 +42,10 @@ async function seed(): Promise<void> {
   ];
 
   for (const sample of samples) {
-    if (services.events.searchEvents({ name: sample.name }).length > 0) {
+    if ((await services.events.searchEvents({ name: sample.name })).length > 0) {
       continue;
     }
-    services.events.createEvent(actor, sample);
+    await services.events.createEvent(actor, sample);
     console.log(`Seeded event ${sample.code}`);
   }
 

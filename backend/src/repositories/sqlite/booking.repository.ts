@@ -66,7 +66,7 @@ const EVENT_JOIN_COLUMNS = `
 export class SqliteBookingRepository implements BookingRepository {
   constructor(private readonly db: Db) {}
 
-  create(booking: NewBooking): Booking {
+  async create(booking: NewBooking): Promise<Booking> {
     this.db
       .prepare(
         `INSERT INTO bookings (id, user_id, event_id, tickets, price_paise_at_booking, total_paise, status, booked_at, cancelled_at)
@@ -76,12 +76,12 @@ export class SqliteBookingRepository implements BookingRepository {
     return { ...booking, cancelledAt: null };
   }
 
-  findById(id: string): Booking | null {
+  async findById(id: string): Promise<Booking | null> {
     const row = this.db.prepare('SELECT * FROM bookings WHERE id = ?').get(id) as BookingRow | undefined;
     return row ? toBooking(row) : null;
   }
 
-  listByUser(userId: string): BookingWithEvent[] {
+  async listByUser(userId: string): Promise<BookingWithEvent[]> {
     const rows = this.db
       .prepare(
         `SELECT b.*, ${EVENT_JOIN_COLUMNS}
@@ -93,7 +93,7 @@ export class SqliteBookingRepository implements BookingRepository {
     return rows.map((row) => ({ ...toBooking(row), event: toEventFromJoin(row) }));
   }
 
-  markCancelled(id: string, cancelledAt: string): boolean {
+  async markCancelled(id: string, cancelledAt: string): Promise<boolean> {
     // Only a confirmed booking can be cancelled, so a second cancel is a no-op
     // at the storage level as well as in the service.
     const result = this.db

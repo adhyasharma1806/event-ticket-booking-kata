@@ -20,7 +20,7 @@ declare global {
  * cannot keep using a token that has not expired yet.
  */
 export function createAuthMiddleware(users: UserRepository, tokens: TokenService): RequestHandler {
-  return (req: Request, _res: Response, next: NextFunction) => {
+  return async (req: Request, _res: Response, next: NextFunction) => {
     try {
       const header = req.header('authorization') ?? '';
       const [scheme, token] = header.split(' ');
@@ -29,7 +29,7 @@ export function createAuthMiddleware(users: UserRepository, tokens: TokenService
       }
 
       const claims = tokens.verify(token);
-      const user = users.findById(claims.sub);
+      const user = await users.findById(claims.sub);
       if (!user) {
         throw new AuthenticationError('The account for this token no longer exists.');
       }

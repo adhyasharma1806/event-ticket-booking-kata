@@ -18,17 +18,17 @@ export function bookingRoutes({ bookings, authenticate, clock }: BookingRouteDep
 
   router.get(
     '/me',
-    asyncHandler((req, res) => {
+    asyncHandler(async (req, res) => {
       const now = clock.now();
-      const mine = bookings.listMyBookings(actorOf(req));
+      const mine = await bookings.listMyBookings(actorOf(req));
       res.json({ count: mine.length, bookings: mine.map((booking) => toBookingResponse(booking, now)) });
     }),
   );
 
   router.post(
     '/:id/cancel',
-    asyncHandler((req, res) => {
-      const cancelled = bookings.cancel(actorOf(req), pathParam(req, 'id'));
+    asyncHandler(async (req, res) => {
+      const cancelled = await bookings.cancel(actorOf(req), pathParam(req, 'id'));
       res.json({ booking: toBookingResponse(cancelled, clock.now()) });
     }),
   );
