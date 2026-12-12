@@ -5,7 +5,8 @@
   "description": "Event ticket booking kata: an Express + Postgres API and a React SPA deployed as one Vercel project.",
   "scripts": {
     "build": "npm --prefix frontend run build",
-    "test": "npm --prefix backend test"
+    "test": "npm --prefix backend test",
+    "postinstall": "npm --prefix backend ci --ignore-scripts --omit=dev"
   },
   "dependencies": {
     "bcryptjs": "2.4.3",
