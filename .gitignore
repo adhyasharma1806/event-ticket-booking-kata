@@ -9,3 +9,6 @@ coverage/
 .env.local
 .DS_Store
 npm-debug.log*
+
+# serverless function bundle, built at deploy time
+api/index.js
