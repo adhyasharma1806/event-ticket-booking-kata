@@ -6,8 +6,7 @@
   "scripts": {
     "build": "npm --prefix frontend run build",
     "test": "npm --prefix backend test",
-    "postinstall": "npm --prefix backend ci --ignore-scripts --omit=dev",
-    "build:api": "esbuild server/entry.ts --bundle --platform=node --target=node20 --format=cjs --outfile=api/index.js --external:better-sqlite3"
+    "postinstall": "npm --prefix backend ci --ignore-scripts --omit=dev"
   },
   "dependencies": {
     "bcryptjs": "2.4.3",
@@ -20,7 +19,6 @@
   },
   "devDependencies": {
     "tsx": "4.19.2",
-    "typescript": "5.6.3",
-    "esbuild": "0.23.1"
+    "typescript": "5.6.3"
   }
 }
