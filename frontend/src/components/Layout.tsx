@@ -91,7 +91,17 @@ export function Layout() {
           <p className="font-display text-[10px] uppercase tracking-micro text-ink/50">
             Ticketly · test-driven event ticket booking
           </p>
-          <p className="font-serif text-sm italic text-ink/50">Node, Express, SQLite, React, Tailwind</p>
+          <p className="flex items-baseline gap-4 font-serif text-sm italic text-ink/50">
+            <span>Node, Express, Postgres, React, Tailwind</span>
+            <a
+              className="not-italic underline decoration-ink/30 underline-offset-4 hover:text-ink"
+              href="https://github.com/adhyasharma1806/event-ticket-booking-kata"
+              rel="noreferrer"
+              target="_blank"
+            >
+              source
+            </a>
+          </p>
         </div>
       </footer>
     </div>
