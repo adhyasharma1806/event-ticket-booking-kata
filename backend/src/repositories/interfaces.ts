@@ -1,0 +1,90 @@
+import type {
+  Booking,
+  BookingWithEvent,
+  Event,
+  EventSearchFilters,
+  User,
+} from '../domain/types';
+
+/**
+ * Repository contracts.
+ *
+ * The services depend on these interfaces rather than on SQLite, which keeps the
+ * business rules testable and lets the storage engine change without touching
+ * them (dependency inversion).
+ */
+
+export interface NewUser {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  role: User['role'];
+  createdAt: string;
+}
+
+export interface UserRepository {
+  create(user: NewUser): User;
+  findById(id: string): User | null;
+  findByEmail(email: string): User | null;
+}
+
+export interface NewEvent {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: string;
+  pricePaise: number;
+  seatsAvailable: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type EventPatch = Partial<Omit<NewEvent, 'id' | 'createdAt'>>;
+
+export interface EventRepository {
+  create(event: NewEvent): Event;
+  findById(id: string): Event | null;
+  findByCode(code: string): Event | null;
+  update(id: string, patch: EventPatch): Event;
+  delete(id: string): void;
+  /** Upcoming events (start time at or after `nowIso`), soonest first. */
+  listUpcoming(nowIso: string): Event[];
+  /** All events, past included, soonest first. */
+  listAll(): Event[];
+  search(filters: EventSearchFilters, nowIso: string): Event[];
+  /**
+   * Atomically takes seats off an event. Returns false when there were not
+   * enough seats left, which is the only safe way to avoid overselling.
+   */
+  reserveSeats(eventId: string, tickets: number): boolean;
+  /** Gives seats back, e.g. when a booking is cancelled. */
+  releaseSeats(eventId: string, tickets: number): void;
+  addSeats(eventId: string, seats: number): Event;
+  countConfirmedBookings(eventId: string): number;
+}
+
+export interface NewBooking {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  pricePaiseAtBooking: number;
+  totalPaise: number;
+  status: Booking['status'];
+  bookedAt: string;
+}
+
+export interface BookingRepository {
+  create(booking: NewBooking): Booking;
+  findById(id: string): Booking | null;
+  /** The caller's bookings, newest first, each with its event attached. */
+  listByUser(userId: string): BookingWithEvent[];
+  /**
+   * Flips a confirmed booking to cancelled. Returns false when the booking was
+   * not confirmed (already cancelled), so the caller can detect a double cancel.
+   */
+  markCancelled(id: string, cancelledAt: string): boolean;
+}
