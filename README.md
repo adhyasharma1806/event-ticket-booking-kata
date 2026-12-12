@@ -15,6 +15,7 @@ Users browse upcoming events, search and filter them, book a number of tickets, 
 - [API reference](#api-reference)
 - [Business rules and where they live](#business-rules-and-where-they-live)
 - [Run it locally](#run-it-locally)
+- [Deploy](#deploy)
 - [Tests and the test report](#tests-and-the-test-report)
 - [Project structure](#project-structure)
 - [My AI Usage](#my-ai-usage)
@@ -205,6 +206,21 @@ For a production build: `npm run build` in `frontend` (output in `frontend/dist`
 | Attendee | `demo@ticketly.dev` | `Demo@12345` (register it, or create your own) |
 
 Admin accounts are created by the seed script, not through the public register endpoint: a sign-up form that lets anyone choose "admin" is not a thing you want on the internet. The frontend hides the admin console from regular users and the API refuses the admin routes with `403`.
+
+## Deploy
+
+The app is built to run as one Vercel project: the React SPA and the REST API share a domain, so there is nothing to configure for CORS.
+
+- `vercel.json` uses Vercel's services mode. `backend/` is an Express service reachable on `/api`, `frontend/` is a Vite service serving everything else, and both live in one project with one URL.
+- The database is Postgres in the deployed environment. `backend/api/index.ts` is the serverless entry point: it creates a small connection pool, applies the schema on the first request, and seeds the admin account, the demo attendee and the four sample events if the database is empty.
+- `DATABASE_URL` is the switch. Set, and the API uses Postgres; unset, and the local server and the tests use SQLite as described above. Both schemas enforce the same rules.
+- Provision the database from Vercel's marketplace (Neon, free plan) and connect it to the project; Vercel injects `DATABASE_URL` for you.
+
+To seed a Postgres database by hand instead of on first request:
+
+```bash
+DATABASE_URL='postgres://...' npm --prefix backend run seed
+```
 
 ## Tests and the test report
 
