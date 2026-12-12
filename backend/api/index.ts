@@ -1,11 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { loadConfig } from '../backend/src/config';
-import { createPool, createPostgresTransactionRunner, ensureSchema } from '../backend/src/db/postgres';
-import { createApplication, type Store } from '../backend/src/app';
-import { seedDemoData } from '../backend/src/seed/demo';
-import { PostgresBookingRepository } from '../backend/src/repositories/postgres/booking.repository';
-import { PostgresEventRepository } from '../backend/src/repositories/postgres/event.repository';
-import { PostgresUserRepository } from '../backend/src/repositories/postgres/user.repository';
+import { loadConfig } from '../src/config';
+import { createPool, createPostgresTransactionRunner, ensureSchema } from '../src/db/postgres';
+import { createApplication, type Store } from '../src/app';
+import { seedDemoData } from '../src/seed/demo';
+import { PostgresBookingRepository } from '../src/repositories/postgres/booking.repository';
+import { PostgresEventRepository } from '../src/repositories/postgres/event.repository';
+import { PostgresUserRepository } from '../src/repositories/postgres/user.repository';
 
 /**
  * Vercel serverless entry point.
@@ -53,5 +53,5 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     });
   }
   await ready;
-  app(req as never, res as never);
+  return app(req as never, res as never);
 }

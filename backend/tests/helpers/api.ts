@@ -1,6 +1,7 @@
 import request from 'supertest';
 import type { Express } from 'express';
-import { createApplication, createSqliteStore } from '../../src/app';
+import { createApplication } from '../../src/app';
+import { createSqliteStore } from '../../src/store/sqlite-store';
 import { createTestDb } from './test-db';
 import { fixedClock } from '../../src/domain/clock';
 import { NOW } from './fixtures';

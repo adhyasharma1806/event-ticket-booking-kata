@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import { loadConfig } from './config';
 import { openDatabase } from './db/connection';
-import { createApplication, createSqliteStore } from './app';
+import { createApplication } from './app';
+import { createSqliteStore } from './store/sqlite-store';
 
 const config = loadConfig();
 const db = openDatabase(config.databaseFile);

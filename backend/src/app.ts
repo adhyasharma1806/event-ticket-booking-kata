@@ -1,12 +1,9 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import type { RuntimeConfig } from './config';
-import { createTransactionRunner, type Db, type TransactionRunner } from './db/connection';
+import type { TransactionRunner } from './db/connection';
 import type { BookingRepository, EventRepository, UserRepository } from './repositories/interfaces';
 import { systemClock, type Clock } from './domain/clock';
-import { SqliteBookingRepository } from './repositories/sqlite/booking.repository';
-import { SqliteEventRepository } from './repositories/sqlite/event.repository';
-import { SqliteUserRepository } from './repositories/sqlite/user.repository';
 import { AuthService } from './services/auth.service';
 import { BookingService } from './services/booking.service';
 import { EventService } from './services/event.service';
@@ -27,16 +24,6 @@ export interface Store {
   events: EventRepository;
   bookings: BookingRepository;
   transaction: TransactionRunner;
-}
-
-/** The local and test store: SQLite through better-sqlite3. */
-export function createSqliteStore(db: Db): Store {
-  return {
-    users: new SqliteUserRepository(db),
-    events: new SqliteEventRepository(db),
-    bookings: new SqliteBookingRepository(db),
-    transaction: createTransactionRunner(db),
-  };
 }
 
 export interface ApplicationServices {
