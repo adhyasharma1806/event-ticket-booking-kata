@@ -161,3 +161,15 @@ Two follow-ups:
 > Write the README with setup and run instructions for both halves, the screenshots, the business rules and the "My AI Usage" section. Save the full test run with coverage as the test report. Write this prompts log as it happened, without summarising it. Prepare the repository to be published.
 
 **Response.** Wrote `README.md`, saved `docs/test-report.txt` from `npm test -- --coverage`, and wrote this file. Coverage at the time of writing: 95.91% statements, 79.45% branches, 96.69% functions, 96.33% lines across 127 passing tests.
+
+## Prompt 12: restyle to a reference
+
+> Study https://monument.tv/ properly before changing anything: capture it at desktop and phone widths, and write down what actually makes it look the way it does (type scale and typeface, palette, how much space it uses, the grid, motion, how images and cards sit, the border and radius language). Then restyle the app to that feel without copying its content. Keep every screen and behaviour exactly as it is, keep it responsive, keep contrast and focus states sane. Tests must stay green and the build clean. Retake every README screenshot afterwards.
+
+**Response.** The site would not load through the cloud browser (connection failed), so I fetched it directly and rendered it in headless Chrome instead: two captures at 1440x900 and 390x844, plus a script that read computed styles off the live page.
+
+What the measurements showed: display type is a very condensed grotesque set uppercase at 51px on a 43px line height (leading about 0.85) with negative tracking; micro labels are the same face at 10.5px tracked out; body copy is a warm text serif in short measures. Palette is cream `#EEE3D1` on near-black `#020202`, one orange-red accent `#F85E34`, oxblood `#760000` as a flat field, and sparing sky/amber/green. Corners are square everywhere, panels are hairline rectangles, and big diagonal clips cut across the composition.
+
+Wrote it up in `docs/design/notes.md` with both captures, then restyled: new Tailwind tokens (paper, cream, ink, charcoal, flame, oxblood, clay, sky, moss; Anton, Newsreader, Archivo; zero radius; micro tracking; one easing curve), a rewritten global layer (uppercase display rules, square panels, underlined inputs, rectangular buttons that invert on hover, fade-and-rise entry that respects reduced motion), a new shell (full-bleed header with a hairline, vertical rail on wide screens, edge-pinned footer), and every screen rebuilt in that language: dashboard with the clipped diagonal band, event cards as paper sheets with hairlines, the booking sheet, a ledger-style My Bookings, the admin console, and split-screen auth pages.
+
+Verified: typecheck clean, `npm run build` clean, `Tests: 127 passed, 127 total`, and all eleven screenshots retaken at desktop and phone widths from the running app, then inspected one by one.
