@@ -61,6 +61,23 @@ Phone layout (390 x 844):
 | --- | --- |
 | ![Events on a phone](docs/screenshots/08-events-mobile.png) | ![My bookings on a phone](docs/screenshots/09-my-bookings-mobile.png) |
 
+### The deployed app
+
+These are captures of the live site at https://event-ticket-booking-kata-q5r5.vercel.app, taken by a script that drives a real browser against the deployment: it registers a new account, searches, books tickets, cancels a booking, switches to the admin account and creates an event.
+
+| | |
+| --- | --- |
+| ![Live events list](docs/screenshots/live/live-03-events.png) | ![Live search](docs/screenshots/live/live-04-search.png) |
+| Events on the deployed site | Search against the deployed API |
+| ![Live booking modal](docs/screenshots/live/live-05-book-modal.png) | ![Live booking confirmed](docs/screenshots/live/live-06-booked.png) |
+| Booking on the deployed site | Confirmation |
+| ![Live my bookings](docs/screenshots/live/live-07-my-bookings.png) | ![Live cancelled](docs/screenshots/live/live-08-cancelled.png) |
+| My bookings | After cancelling |
+| ![Live admin form](docs/screenshots/live/live-10-admin-form.png) | ![Live admin created](docs/screenshots/live/live-11-admin-created.png) |
+| Admin: creating an event | The event created against the deployed database |
+| ![Live events on a phone](docs/screenshots/live/live-09-events-mobile.png) | ![Live footer](docs/screenshots/live/live-12-footer.png) |
+| Phone layout on the deployed site | Footer, with the source link |
+
 ## Tech stack and why
 
 **Backend: Node.js + TypeScript + Express + SQLite.**
@@ -209,12 +226,26 @@ Admin accounts are created by the seed script, not through the public register e
 
 ## Deploy
 
-The app is built to run as one Vercel project: the React SPA and the REST API share a domain, so there is nothing to configure for CORS.
+**Live:** https://event-ticket-booking-kata-q5r5.vercel.app
 
-- `vercel.json` uses Vercel's services mode. `backend/` is an Express service reachable on `/api`, `frontend/` is a Vite service serving everything else, and both live in one project with one URL.
-- The database is Postgres in the deployed environment. `backend/api/index.ts` is the serverless entry point: it creates a small connection pool, applies the schema on the first request, and seeds the admin account, the demo attendee and the four sample events if the database is empty.
-- `DATABASE_URL` is the switch. Set, and the API uses Postgres; unset, and the local server and the tests use SQLite as described above. Both schemas enforce the same rules.
-- Provision the database from Vercel's marketplace (Neon, free plan) and connect it to the project; Vercel injects `DATABASE_URL` for you.
+One Vercel project serves both halves: the React SPA is static output, and the REST API runs as serverless functions on the same domain, so there is nothing to configure for CORS.
+
+Demo accounts on the live site:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Attendee | `demo@ticketly.dev` | `Demo@12345` |
+| Admin | `admin@ticketkata.local` | `Admin@12345` |
+
+The database behind it is a free Neon Postgres instance, connected to the project through Vercel's marketplace integration, which injects `DATABASE_URL`.
+
+How the pieces fit:
+
+- `server/handler.ts` builds the Express application. It exports a thin Express app whose first request builds the real one: Postgres pool, schema, demo seed for an empty database, then the routes. A misconfiguration therefore answers with a readable JSON error and a log line instead of an opaque platform 500.
+- `api/` holds one small entry per route shape (`api/[...route].ts`, `api/auth/login.ts`, `api/events/[id]/book.ts`, and so on). Vercel only turns files directly under `api/` into functions and its catch-all covers a single path segment, so each route shape needs its own file. Every one of them re-exports the same handler, so there is still a single application.
+- The connection pool lives at module scope, so a warm function instance reuses it across invocations rather than opening a connection per request. That matters on a free Postgres plan with a small connection limit.
+- `DATABASE_URL` is the switch. Set, and the API uses Postgres; unset, and the local server and the tests use SQLite. Both schemas enforce the same rules.
+- `JWT_SECRET` must be set in production. The app refuses to boot without it, which is deliberate: a predictable signing key would let anyone mint an admin token.
 
 To seed a Postgres database by hand instead of on first request:
 
