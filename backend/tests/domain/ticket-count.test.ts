@@ -24,7 +24,7 @@ describe('ticket count rules', () => {
   });
 
   it('explains which numbers were involved when the request is too large', () => {
-    expect(() => assertValidTicketCount(11, 10)).toThrow(/only 10/);
+    expect(() => assertValidTicketCount(11, 10)).toThrow(/Only 10 seat/);
   });
 
   it('rejects any count once the event is sold out', () => {
