@@ -220,7 +220,7 @@ For a production build: `npm run build` in `frontend` (output in `frontend/dist`
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | `admin@ticketkata.local` | `Admin@12345` |
-| Attendee | `demo@ticketly.dev` | `Demo@12345` (register it, or create your own) |
+| Attendee | `demo@ticketly.dev` | `Demo@12345` |
 
 Admin accounts are created by the seed script, not through the public register endpoint: a sign-up form that lets anyone choose "admin" is not a thing you want on the internet. The frontend hides the admin console from regular users and the API refuses the admin routes with `403`.
 
