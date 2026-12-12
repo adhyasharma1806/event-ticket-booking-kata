@@ -1,56 +1,66 @@
 import 'dotenv/config';
 import { loadConfig } from '../config';
 import { openDatabase } from '../db/connection';
-import { createApplication } from '../app';
+import { createPool, createPostgresTransactionRunner, ensureSchema } from '../db/postgres';
+import { createApplication, createSqliteStore, type Store } from '../app';
+import { PostgresBookingRepository } from '../repositories/postgres/booking.repository';
+import { PostgresEventRepository } from '../repositories/postgres/event.repository';
+import { PostgresUserRepository } from '../repositories/postgres/user.repository';
+import { seedDemoData } from '../seed/demo';
 
 /**
- * Creates the admin account and a few sample events so the app is usable the
- * moment it starts. Safe to run more than once: existing codes and the admin
- * email are skipped.
+ * Creates the admin account, a demo attendee and a few sample events so the app
+ * is usable the moment it starts.
+ *
+ * Works against either database: set DATABASE_URL to seed Postgres (the
+ * deployment), leave it unset to seed the local SQLite file. Safe to run more
+ * than once: existing emails and event names are skipped.
  */
+async function buildStore(): Promise<{ store: Store; close: () => Promise<void> }> {
+  if (process.env.DATABASE_URL) {
+    const pool = createPool(process.env.DATABASE_URL);
+    await ensureSchema(pool);
+    return {
+      store: {
+        users: new PostgresUserRepository(pool),
+        events: new PostgresEventRepository(pool),
+        bookings: new PostgresBookingRepository(pool),
+        transaction: createPostgresTransactionRunner(pool),
+      },
+      close: () => pool.end(),
+    };
+  }
+
+  const db = openDatabase(loadConfig().databaseFile);
+  return {
+    store: createSqliteStore(db),
+    close: async () => {
+      db.close();
+    },
+  };
+}
+
 async function seed(): Promise<void> {
   const config = loadConfig();
-  const db = openDatabase(config.databaseFile);
-  const { services } = createApplication(db, config);
+  const { store, close } = await buildStore();
+  const { services } = createApplication(store, config);
 
-  const adminEmail = process.env.ADMIN_EMAIL ?? 'admin@ticketkata.local';
-  const adminPassword = process.env.ADMIN_PASSWORD ?? 'Admin@12345';
-  const adminName = process.env.ADMIN_NAME ?? 'Kata Admin';
+  const result = await seedDemoData(services, {
+    adminName: process.env.ADMIN_NAME,
+    adminEmail: process.env.ADMIN_EMAIL,
+    adminPassword: process.env.ADMIN_PASSWORD,
+    demoEmail: process.env.DEMO_EMAIL,
+    demoPassword: process.env.DEMO_PASSWORD,
+  });
 
-  if (!(await services.users.findByEmail(adminEmail))) {
-    await services.auth.provisionAdmin({ name: adminName, email: adminEmail, password: adminPassword });
-    console.log(`Admin ready: ${adminEmail}`);
-  } else {
-    console.log(`Admin already exists: ${adminEmail}`);
+  console.log(result.createdAdmin ? 'Admin created' : 'Admin already present');
+  console.log(result.createdDemo ? 'Demo attendee created' : 'Demo attendee already present');
+  for (const code of result.createdEvents) {
+    console.log(`Seeded event ${code}`);
   }
 
-  const admin = (await services.users.findByEmail(adminEmail))!;
-  const actor = { id: admin.id, role: admin.role, email: admin.email };
-
-  const day = (offsetDays: number, hour = 19): string => {
-    const date = new Date();
-    date.setDate(date.getDate() + offsetDays);
-    date.setHours(hour, 30, 0, 0);
-    return date.toISOString();
-  };
-
-  const samples = [
-    { code: 'ARENA-2027', name: 'Arena Nights Live', venue: 'Jaipur Exhibition Centre', category: 'concert', startsAt: day(9), ticketPrice: 1800, seatsAvailable: 120 },
-    { code: 'DEVCON-2027', name: 'DevCon India', venue: 'Bengaluru International Centre', category: 'conference', startsAt: day(21), ticketPrice: 2500, seatsAvailable: 300 },
-    { code: 'DERBY-2027', name: 'City Derby', venue: 'Sawai Mansingh Stadium', category: 'sports', startsAt: day(35), ticketPrice: 900, seatsAvailable: 500 },
-    { code: 'STAGE-2027', name: 'The Last Rehearsal', venue: 'Kamani Auditorium', category: 'theatre', startsAt: day(14), ticketPrice: 650, seatsAvailable: 80 },
-  ];
-
-  for (const sample of samples) {
-    if ((await services.events.searchEvents({ name: sample.name })).length > 0) {
-      continue;
-    }
-    await services.events.createEvent(actor, sample);
-    console.log(`Seeded event ${sample.code}`);
-  }
-
-  db.close();
-  console.log('Seed complete.');
+  await close();
+  console.log(`Seed complete (${process.env.DATABASE_URL ? 'postgres' : 'sqlite'}).`);
 }
 
 seed().catch((error) => {

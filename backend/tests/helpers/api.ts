@@ -1,6 +1,6 @@
 import request from 'supertest';
 import type { Express } from 'express';
-import { createApplication } from '../../src/app';
+import { createApplication, createSqliteStore } from '../../src/app';
 import { createTestDb } from './test-db';
 import { fixedClock } from '../../src/domain/clock';
 import { NOW } from './fixtures';
@@ -24,7 +24,7 @@ export interface TestApi {
 export function buildApi(): TestApi {
   const db = createTestDb();
   const { app, services } = createApplication(
-    db,
+    createSqliteStore(db),
     { jwtSecret: 'test-secret', jwtExpiresIn: '1h', passwordCost: 4, corsOrigin: '*' },
     fixedClock(NOW),
   );

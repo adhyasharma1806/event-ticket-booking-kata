@@ -1,7 +1,8 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import type { RuntimeConfig } from './config';
-import { createTransactionRunner, type Db } from './db/connection';
+import { createTransactionRunner, type Db, type TransactionRunner } from './db/connection';
+import type { BookingRepository, EventRepository, UserRepository } from './repositories/interfaces';
 import { systemClock, type Clock } from './domain/clock';
 import { SqliteBookingRepository } from './repositories/sqlite/booking.repository';
 import { SqliteEventRepository } from './repositories/sqlite/event.repository';
@@ -17,11 +18,32 @@ import { authRoutes } from './api/routes/auth.routes';
 import { bookingRoutes } from './api/routes/booking.routes';
 import { eventRoutes } from './api/routes/event.routes';
 
+/**
+ * The data access layer as one bundle, so the application does not care which
+ * database is behind it: SQLite locally, Postgres on the deployment.
+ */
+export interface Store {
+  users: UserRepository;
+  events: EventRepository;
+  bookings: BookingRepository;
+  transaction: TransactionRunner;
+}
+
+/** The local and test store: SQLite through better-sqlite3. */
+export function createSqliteStore(db: Db): Store {
+  return {
+    users: new SqliteUserRepository(db),
+    events: new SqliteEventRepository(db),
+    bookings: new SqliteBookingRepository(db),
+    transaction: createTransactionRunner(db),
+  };
+}
+
 export interface ApplicationServices {
   auth: AuthService;
   events: EventService;
   bookings: BookingService;
-  users: SqliteUserRepository;
+  users: UserRepository;
   tokens: TokenService;
 }
 
@@ -31,14 +53,11 @@ export interface ApplicationServices {
  * tests exercise exactly the wiring that runs in production.
  */
 export function createApplication(
-  db: Db,
+  store: Store,
   config: RuntimeConfig,
   clock: Clock = systemClock,
 ): { app: Express; services: ApplicationServices } {
-  const users = new SqliteUserRepository(db);
-  const eventRepository = new SqliteEventRepository(db);
-  const bookingRepository = new SqliteBookingRepository(db);
-  const transaction = createTransactionRunner(db);
+  const { users, events: eventRepository, bookings: bookingRepository, transaction } = store;
   const hasher = createPasswordHasher(config.passwordCost);
   const tokens = new TokenService(config.jwtSecret, config.jwtExpiresIn);
 

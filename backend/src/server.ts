@@ -1,11 +1,11 @@
 import 'dotenv/config';
 import { loadConfig } from './config';
 import { openDatabase } from './db/connection';
-import { createApplication } from './app';
+import { createApplication, createSqliteStore } from './app';
 
 const config = loadConfig();
 const db = openDatabase(config.databaseFile);
-const { app } = createApplication(db, config);
+const { app } = createApplication(createSqliteStore(db), config);
 
 const server = app.listen(config.port, () => {
   console.log(`Event ticket booking API listening on http://localhost:${config.port}`);
